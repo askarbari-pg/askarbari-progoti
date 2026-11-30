@@ -210,7 +210,7 @@ var DEMO_MODE = false;
 var demoDb = null;
 var APP_VERSION_CODE = 9999; // ওয়েব সংস্করণ: APK-আপডেট ব্যানার কখনো দেখাবে না (মূল ফাইলে 10)
 var APP_VERSION_NAME = "1.7.2";
-var UI_VERSION = 11; // এই ইন্টারফেসের সংস্করণ (অটো-আপডেট চেকে ব্যবহৃত)
+var UI_VERSION = 12; // এই ইন্টারফেসের সংস্করণ (অটো-আপডেট চেকে ব্যবহৃত)
 
 var DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwLeuHNxJhiileh1lmWGSMD_Ob1jrzFmPQB__66rO_iDDm5rKSqID3gcOLwwyQ8vVjV/exec";
 function apiUrl(){ return localStorage.getItem("pg_api_url") || DEFAULT_API_URL; }
@@ -480,7 +480,7 @@ function statCard(cls, label, value, delay, onclick, goText){
 
 /* ================= আমার হিসাব ================= */
 function invoiceRow(d){
-  return '<div class="invrow"><div class="grow">🧾 <b>'+esc(d.id)+'</b> · '+esc(d.date)+' · <b>'+fmt(d.amount)+'</b><br><span class="muted">'+esc(d.month||"")+' · '+esc(d.method||"")+'</span></div>'
+  return '<div class="invrow"><div class="grow">🧾 <b>'+esc(d.id)+'</b> · '+esc(d.date)+' · <b>'+fmt(d.amount)+'</b><br><span class="muted">'+esc(d.month||"")+' · '+esc(methodLabel(d.method))+'</span></div>'
     + '<button class="btn btn-ghost btn-sm" onclick="showInvoice(\''+d.id+'\')">দেখুন</button>'
     + '<button class="btn btn-pdf btn-sm" onclick="quickInvoice(\''+d.id+'\',\'pdf\')">PDF</button>'
     + '<button class="btn btn-jpg btn-sm" onclick="quickInvoice(\''+d.id+'\',\'jpg\')">JPG</button></div>';
@@ -572,7 +572,7 @@ function vDashboard(){
 /* সদস্য তালিকা (ব্যক্তি অনুযায়ী গোছানো) */
 function vAllMembers(){
   var h = '<div class="anim"><div class="backbar"><button onclick="goSub(null)">← ফিরুন</button><b>সকল সদস্য</b></div>';
-  if (isAdmin()) h += '<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-ghost btn-sm" onclick="downloadMemberList(\'jpg\')">🖼️ তালিকা JPG</button><button class="btn btn-ghost btn-sm" onclick="downloadMemberList(\'pdf\')">📄 তালিকা PDF</button></div>';
+  if (isAdmin()) h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn btn-ghost btn-sm" onclick="downloadMemberList(\'jpg\')">🖼️ তালিকা JPG</button><button class="btn btn-ghost btn-sm" onclick="downloadMemberList(\'pdf\')">📄 তালিকা PDF</button><button class="btn btn-ghost btn-sm" onclick="downloadMemberListSimple(\'jpg\')">🖼️ শুধু নামের তালিকা JPG</button><button class="btn btn-ghost btn-sm" onclick="downloadMemberListSimple(\'pdf\')">📄 শুধু নামের তালিকা PDF</button></div>';
   h += '<div class="card"><p class="muted" style="margin-top:0">মোট '+bnNum(persons().length)+' জন ব্যক্তি · '+bnNum(members().length)+'টি সদস্য হিসাব। এক ব্যক্তির একাধিক হিসাব থাকলে তা একই নামের নিচে দেখানো হয়েছে।</p>';
   persons().forEach(function(p){
     var pPhoto = ""; (p.memberIds||[]).forEach(function(mid){ var mm = findMember(mid); if (!pPhoto && mm && mm.photo) pPhoto = mm.photo; });
@@ -583,6 +583,13 @@ function vAllMembers(){
     });
   });
   return h + '</div></div>';
+}
+/* মাধ্যমের পুরনো নাম -> নতুন সংক্ষিপ্ত নাম (আগের এন্ট্রিও ঠিকভাবে দেখাতে) */
+function methodLabel(m){
+  m = String(m == null ? "" : m).trim();
+  if (m === "ব্যাংক ট্রান্সফার") return "ব্যাংক";
+  if (m === "ক্যাশ/হাতে হাতে") return "ক্যাশ";
+  return m || "—";
 }
 /* মাসভিত্তিক জমা হিস্ট্রি */
 function jsq(s){ return String(s == null ? "" : s).replace(/['\\]/g, ""); }
@@ -615,8 +622,8 @@ function vMonthDetail(){
   h += '<div class="card">';
   if (isAdmin()) h += '<div style="margin-bottom:10px"><button class="btn btn-jpg btn-sm" onclick="downloadMonthHistory(\'jpg\')">JPG ⬇</button> <button class="btn btn-pdf btn-sm" onclick="downloadMonthHistory(\'pdf\')">PDF ⬇</button></div>';
   if (deps.length){
-    h += '<div class="tblwrap"><table><tr><th>তারিখ</th><th>সদস্য</th><th>পরিমাণ</th><th>একক</th><th>মাধ্যম</th></tr>';
-    deps.forEach(function(d){ h += '<tr><td>'+esc(d.date || "")+'</td><td>'+esc(d.memberName || "")+'<br><span class="muted">'+esc(d.memberId || "")+' · '+esc(d.id || "")+'</span></td><td><b>'+fmt(d.amount)+'</b></td><td>'+bnNum(d.units || 0)+'</td><td>'+esc(d.method || "—")+'</td></tr>'; });
+    h += '<div class="tblwrap"><table><tr><th>তারিখ</th><th>সদস্য</th><th>পরিমাণ</th><th>মাধ্যম</th><th>রেফারেন্স</th></tr>';
+    deps.forEach(function(d){ h += '<tr><td>'+esc(d.date || "")+'</td><td>'+esc(d.memberName || "")+'<br><span class="muted">'+esc(d.memberId || "")+' · '+esc(d.id || "")+'</span></td><td><b>'+fmt(d.amount)+'</b></td><td>'+esc(methodLabel(d.method))+'</td><td>'+esc(d.receipt || "—")+'</td></tr>'; });
     h += '<tr><td colspan="2"><b>মোট</b></td><td><b>'+fmt(total)+'</b></td><td colspan="2"></td></tr></table></div>';
   } else h += '<p class="muted">এই মাসে কোনো জমা পাওয়া যায়নি।</p>';
   return h + '</div></div>';
@@ -624,7 +631,7 @@ function vMonthDetail(){
 /* ---------- রিপোর্ট ক্যানভাস (মাল্টি-পেজ টেবিল) → JPG/PDF ---------- */
 function drawReportPages(title, subtitle, headers, rows, totalRow, widths, aligns, groupSizes){
   var W = 1240, H = 1754, MX = 92, TW = W - MX * 2;
-  var GREEN = "#0b5136", GREEN2 = "#0e6b47", DEEP = "#07331f", GOLD = "#c9a227", INK = "#22312a", MUT = "#66766b", LINE = "#d9e2da";
+  var GREEN = "#0b5136", GREEN2 = "#0e6b47", DEEP = "#07331f", GOLD = "#c9a227", INK = "#0e1511", MUT = "#39423c", LINE = "#d9e2da";
   var ws = widths || headers.map(function(){ return 1; });
   var wsum = ws.reduce(function(a, b){ return a + b; }, 0);
   var cols = ws.map(function(w){ return TW * w / wsum; });
@@ -751,9 +758,9 @@ function downloadReport(kind, title, subtitle, headers, rows, totalRow, widths, 
 function downloadMonthHistory(kind){
   var key = S.monthKey || "";
   var deps = monthDeposits(key);
-  var rows = deps.map(function(d){ return [d.date || "", (d.memberName || "") + " (" + (d.memberId || "") + ")", fmt(d.amount), bnNum(d.units || 0) + "", d.method || "—"]; });
+  var rows = deps.map(function(d){ return [d.date || "", (d.memberName || "") + " (" + (d.memberId || "") + ")", fmt(d.amount), methodLabel(d.method), d.receipt || "—"]; });
   var total = deps.reduce(function(a, d){ return a + (+d.amount || 0); }, 0);
-  downloadReport(kind, "জমার বিবরণ", key + " · মোট " + bnNum(deps.length) + "টি জমা", ["তারিখ", "সদস্য", "পরিমাণ", "একক", "মাধ্যম"], rows, ["মোট", "", fmt(total), "", ""], [1.0, 3.0, 0.85, 0.5, 1.4], "Deposit-Details-" + key.replace(/\s+/g, "-"), ["l", "l", "r", "c", "l"]);
+  downloadReport(kind, "জমার বিবরণ", key + " · মোট " + bnNum(deps.length) + "টি জমা", ["তারিখ", "সদস্য", "পরিমাণ", "মাধ্যম", "রেফারেন্স"], rows, ["মোট", "", fmt(total), "", ""], [1.0, 3.0, 0.85, 1.1, 1.6], "Deposit-Details-" + key.replace(/\s+/g, "-"), ["l", "l", "r", "l", "l"]);
 }
 function downloadYearHistory(year, kind){
   var rows = depositHistory().filter(function(r){ return (r.latest || "").slice(0, 4) === year; });
@@ -778,6 +785,23 @@ function downloadMemberList(kind){
   var td = list.reduce(function(a, m){ return a + (+m.totalDeposit || 0); }, 0);
   var tu = list.reduce(function(a, m){ return a + (+m.totalUnits || 0); }, 0);
   downloadReport(kind, "সদস্য তালিকা", "মোট " + bnNum(rows.length) + "টি হিসাব · " + bnNum(groups.length) + " জন সদস্য · " + bnNum(todayStr()), ["সদস্য", "আইডি", "হিসাব", "মোট জমা", "একক"], rows, ["মোট", "", "", fmt(td), bnNum(tu) + ""], [1.7, 0.95, 2.1, 1.25, 0.75], "Member-List", ["l", "l", "l", "r", "c"], groupSizes);
+}
+/* সদস্য তালিকা — শুধু সদস্য, আইডি, হিসাব (জমার হিসাব ছাড়া) */
+function downloadMemberListSimple(kind){
+  var list = members().slice().sort(function(a, b){ return a.id < b.id ? -1 : 1; });
+  var groups = [], gmap = {};
+  list.forEach(function(m){
+    var p = personOfMember(m.id);
+    var key = p ? p.id : ("x" + m.id);
+    if (!gmap[key]) { gmap[key] = { person: p ? p.name : "—", rows: [] }; groups.push(gmap[key]); }
+    gmap[key].rows.push(m);
+  });
+  var rows = [], groupSizes = [];
+  groups.forEach(function(g){
+    groupSizes.push(g.rows.length);
+    g.rows.forEach(function(m, i){ rows.push([i === 0 ? g.person : "", m.id, m.name]); });
+  });
+  downloadReport(kind, "সদস্য তালিকা", "মোট " + bnNum(rows.length) + "টি হিসাব · " + bnNum(groups.length) + " জন সদস্য · " + bnNum(todayStr()), ["সদস্য", "আইডি", "হিসাব"], rows, null, [1.7, 0.95, 2.4], "Member-List-Names", ["l", "l", "l"], groupSizes);
 }
 /* ---------- রিপোর্ট পেজ (ডায়নামিক টেবিল) ---------- */
 function monthlyReportRows(){
@@ -896,8 +920,8 @@ function vAdminPanel(){
     + '<label>তারিখ</label><input id="dp_date" type="date" value="'+todayStr()+'">'
     + '<label>পরিমাণ (টাকা)</label><input id="dp_amount" type="number" value="1000">'
     + '<label>মাস</label><input id="dp_month" value="'+currentBnMonth()+'">'
-    + '<label>মাধ্যম</label><select id="dp_method"><option>বিকাশ</option><option>ব্যাংক ট্রান্সফার</option><option>ক্যাশ/হাতে হাতে</option><option>নগদ</option><option>অন্যান্য</option></select>'
-    + '<label>রসিদ/ট্রান্সাকশন নং (ঐচ্ছিক)</label><input id="dp_receipt">'
+    + '<label>মাধ্যম</label><select id="dp_method"><option>বিকাশ</option><option>ব্যাংক</option><option>ক্যাশ</option><option>নগদ</option><option>রকেট</option><option>সেলফিন</option><option>অন্যান্য</option></select>'
+    + '<label>রেফারেন্স (ঐচ্ছিক)</label><input id="dp_receipt">'
     + '<label>নোট (ঐচ্ছিক)</label><input id="dp_note">'
     + '<div style="height:10px"></div><button class="btn btn-primary" onclick="addDeposit()">জমা সংরক্ষণ করুন</button></details>';
   /* জমা পরিচালনা — সংশোধন / মোছা */
@@ -908,8 +932,8 @@ function vAdminPanel(){
     + '<label>তারিখ</label><input id="de_date" type="date">'
     + '<label>পরিমাণ (টাকা) — একক অটো-হিসাব হবে</label><input id="de_amount" type="number">'
     + '<label>মাস</label><input id="de_month">'
-    + '<label>মাধ্যম</label><select id="de_method"><option>বিকাশ</option><option>ব্যাংক ট্রান্সফার</option><option>ক্যাশ/হাতে হাতে</option><option>নগদ</option><option>অন্যান্য</option></select>'
-    + '<label>রসিদ/ট্রান্সাকশন নং</label><input id="de_receipt">'
+    + '<label>মাধ্যম</label><select id="de_method"><option>বিকাশ</option><option>ব্যাংক</option><option>ক্যাশ</option><option>নগদ</option><option>রকেট</option><option>সেলফিন</option><option>অন্যান্য</option></select>'
+    + '<label>রেফারেন্স</label><input id="de_receipt">'
     + '<label>অবস্থা</label><select id="de_status"><option>অনুমোদিত</option><option>বাতিল</option></select>'
     + '<label>নোট</label><input id="de_note">'
     + '<div style="height:10px"></div><button class="btn btn-primary" onclick="saveDepositEdit()">জমা সংশোধন সংরক্ষণ করুন</button>'
@@ -1127,7 +1151,7 @@ function fillDepositEdit(id){
   var sec = $("depManageSec"); if (sec) sec.open = true;
   $("de_id").value = d.id; $("de_date").value = d.date || ""; $("de_amount").value = (d.amount != null ? d.amount : "");
   $("de_month").value = d.month || ""; $("de_receipt").value = d.receipt || ""; $("de_note").value = d.note || "";
-  var dm = $("de_method"); dm.value = d.method || "বিকাশ"; if (!dm.value) dm.selectedIndex = 0;
+  var dm = $("de_method"); dm.value = methodLabel(d.method); if (!dm.value) dm.selectedIndex = 0;
   var ds = $("de_status"); ds.value = d.status || "অনুমোদিত"; if (!ds.value) ds.selectedIndex = 0;
   $("de_hint").innerHTML = "<b>"+d.id+"</b> — "+esc(d.memberName||"")+" ("+d.memberId+") এর জমা সংশোধন করছেন";
   if (sec) window.scrollTo(0, sec.offsetTop || 0);
@@ -1258,7 +1282,7 @@ function drawInvoiceCanvas(d){
   var W = 1240, H = 1754;
   var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   var x = cv.getContext("2d");
-  var GREEN = "#0b5136", GREEN2 = "#0e6b47", DEEP = "#07331f", GOLD = "#c9a227", INK = "#1c2a22", MUT = "#66766b", LINE = "#d9e2da";
+  var GREEN = "#0b5136", GREEN2 = "#0e6b47", DEEP = "#07331f", GOLD = "#c9a227", INK = "#0e1511", MUT = "#39423c", LINE = "#d9e2da";
   x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
   /* বাইরের বর্ডার */
   x.strokeStyle = GREEN; x.lineWidth = 6; x.strokeRect(24, 24, W - 48, H - 48);
@@ -1283,10 +1307,16 @@ function drawInvoiceCanvas(d){
   x.fillStyle = "#f2f7f2"; roundRect(x, 92, 462, W - 184, 208, 16); x.fill();
   x.fillStyle = GREEN; x.font = "700 30px sans-serif"; x.fillText("সদস্যের তথ্য", 128, 516);
   x.fillStyle = INK; x.font = "30px sans-serif";
-  x.fillText("নাম: " + (m.name || d.memberName || ""), 128, 572);
+  var nmT = "নাম: " + (m.name || d.memberName || ""), nmS = 30;
+  while (x.measureText(nmT).width > 500 && nmS > 16) { nmS -= 2; x.font = nmS + "px sans-serif"; }
+  x.fillText(nmT, 128, 572);
+  x.font = "30px sans-serif";
   x.fillText("সদস্য আইডি: " + (m.id || d.memberId || ""), 128, 624);
   x.fillText("মোবাইল: " + bnNum(m.mobile || "—"), 660, 572);
-  x.fillText("ইমেইল: " + (m.email || "—"), 660, 624);
+  var emT = "ইমেইল: " + (m.email || "—"), emS = 30;
+  while (x.measureText(emT).width > (W - 92 - 660) && emS > 15) { emS -= 2; x.font = emS + "px sans-serif"; }
+  x.fillText(emT, 660, 624);
+  x.font = "30px sans-serif";
   /* বিবরণ টেবিল */
   var ty = 716;
   x.fillStyle = GREEN; roundRect(x, 92, ty, W - 184, 66, 12); x.fill();
@@ -1294,8 +1324,8 @@ function drawInvoiceCanvas(d){
   var rows = [
     ["জমার তারিখ", bnNum(d.date || "")],
     ["জমার মাস", d.month || "—"],
-    ["পরিশোধের মাধ্যম", d.method || "—"],
-    ["রসিদ / ট্রান্সাকশন নং", d.receipt || "—"],
+    ["পরিশোধের মাধ্যম", methodLabel(d.method)],
+    ["রেফারেন্স", d.receipt || "—"],
     ["একক মূল্য", fmtBn(d.unitPrice || 1000)],
     ["এককের সংখ্যা", bnNum(d.units || 0) + " একক"]
   ];
