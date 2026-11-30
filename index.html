@@ -210,7 +210,7 @@ var DEMO_MODE = false;
 var demoDb = null;
 var APP_VERSION_CODE = 9999; // ওয়েব সংস্করণ: APK-আপডেট ব্যানার কখনো দেখাবে না (মূল ফাইলে 10)
 var APP_VERSION_NAME = "1.7.2";
-var UI_VERSION = 12; // এই ইন্টারফেসের সংস্করণ (অটো-আপডেট চেকে ব্যবহৃত)
+var UI_VERSION = 13; // এই ইন্টারফেসের সংস্করণ (অটো-আপডেট চেকে ব্যবহৃত)
 
 var DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwLeuHNxJhiileh1lmWGSMD_Ob1jrzFmPQB__66rO_iDDm5rKSqID3gcOLwwyQ8vVjV/exec";
 function apiUrl(){ return localStorage.getItem("pg_api_url") || DEFAULT_API_URL; }
@@ -760,7 +760,7 @@ function downloadMonthHistory(kind){
   var deps = monthDeposits(key);
   var rows = deps.map(function(d){ return [d.date || "", (d.memberName || "") + " (" + (d.memberId || "") + ")", fmt(d.amount), methodLabel(d.method), d.receipt || "—"]; });
   var total = deps.reduce(function(a, d){ return a + (+d.amount || 0); }, 0);
-  downloadReport(kind, "জমার বিবরণ", key + " · মোট " + bnNum(deps.length) + "টি জমা", ["তারিখ", "সদস্য", "পরিমাণ", "মাধ্যম", "রেফারেন্স"], rows, ["মোট", "", fmt(total), "", ""], [1.0, 3.0, 0.85, 1.1, 1.6], "Deposit-Details-" + key.replace(/\s+/g, "-"), ["l", "l", "r", "l", "l"]);
+  downloadReport(kind, "জমার বিবরণ", key + " · মোট " + bnNum(deps.length) + "টি জমা", ["তারিখ", "সদস্য", "পরিমাণ", "মাধ্যম", "রেফারেন্স"], rows, ["মোট", "", fmt(total), "", ""], [1.0, 3.0, 0.85, 1.1, 1.6], "Deposit-Details-" + key.replace(/\s+/g, "-"), ["l", "l", "r", "c", "l"]);
 }
 function downloadYearHistory(year, kind){
   var rows = depositHistory().filter(function(r){ return (r.latest || "").slice(0, 4) === year; });
