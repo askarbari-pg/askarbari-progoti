@@ -76,9 +76,9 @@ main{max-width:760px; margin:0 auto; padding:16px 14px 8px}
 .stat.g2{background:linear-gradient(135deg,#c0392b,#8e241c)}
 .stat.g3{background:linear-gradient(135deg,#8a6d1c,#c9a227)}
 .stat.g4{background:linear-gradient(135deg,#1458a8,#0d3f7d)}
-.stat.clickable{cursor:pointer}
-.stat.clickable:active{transform:scale(.98)}
-.stat .go{position:absolute; right:12px; bottom:10px; font-size:12px; background:rgba(255,255,255,.22); padding:3px 9px; border-radius:999px}
+.stat.clickable{cursor:pointer; transition:transform .15s ease, box-shadow .15s ease}
+.stat.clickable:active{transform:scale(.965)}
+.stat .chev{position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:26px; font-weight:800; opacity:.75; line-height:1}
 .subrows{margin-top:6px}
 .subrow{display:flex; justify-content:space-between; align-items:center; padding:10px 4px; border-bottom:1px dashed var(--line); font-size:14.5px}
 .subrow:last-child{border-bottom:none}
@@ -89,11 +89,17 @@ main{max-width:760px; margin:0 auto; padding:16px 14px 8px}
 .pill.gold{background:#fdf3d3; color:#7a5f06}
 .pill.grey{background:#edf0ed; color:var(--muted)}
 
-/* ---------- notices ---------- */
-.notice{border-left:5px solid var(--gold); background:linear-gradient(90deg,#fffbe9,#fff); border-radius:14px; padding:13px 15px; margin-bottom:10px; box-shadow:0 3px 12px rgba(7,51,31,.07)}
+/* ---------- notices (অ্যাকর্ডিয়ন) ---------- */
+.notice{border-left:5px solid var(--gold); background:linear-gradient(90deg,#fffbe9,#fff); border-radius:14px; padding:11px 15px; margin-bottom:10px; box-shadow:0 3px 12px rgba(7,51,31,.07)}
 .notice b{font-size:15px; color:var(--green)}
-.notice .d{font-size:12px; color:var(--muted); margin:2px 0 5px}
+.notice .d{font-size:12px; color:var(--muted); margin-top:2px}
 .notice p{margin:0; font-size:14px; line-height:1.55}
+.notice .nhead{display:flex; align-items:center; gap:8px; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.notice .nhead:active{opacity:.75}
+.notice .arr{font-size:19px; color:var(--gold); font-weight:800; transition:transform .3s ease; flex:none}
+.notice.open .arr{transform:rotate(180deg)}
+.notice .nbody{display:none; padding-top:8px}
+.notice.open .nbody{display:block; animation:rise .3s ease both}
 
 /* ---------- tables & lists ---------- */
 table{width:100%; border-collapse:collapse; font-size:13.8px}
@@ -141,6 +147,41 @@ details.admin-sec summary{font-weight:700; color:var(--green); font-size:15px; p
 .checkline{display:flex; align-items:center; gap:9px; padding:7px 0; font-size:14.5px}
 .checkline input{width:19px; height:19px; accent-color:var(--green)}
 @media (max-width:380px){ .stat .v{font-size:18px} .mini .v{font-size:13.5px} }
+
+/* ---------- v1.8: টোস্ট, স্কেলেটন, পপআপ, ভোট, প্রোফাইল ---------- */
+#toasts{position:fixed; left:50%; transform:translateX(-50%); bottom:108px; z-index:300; display:flex; flex-direction:column; align-items:center; gap:8px; width:min(92vw,480px); pointer-events:none}
+.toast{background:#123528; color:#fff; font-size:14.5px; font-weight:600; padding:12px 18px; border-radius:999px; box-shadow:0 12px 32px rgba(4,26,16,.4); opacity:0; transform:translateY(14px) scale(.96); transition:all .32s cubic-bezier(.2,.9,.3,1.15); text-align:center; max-width:100%}
+.toast.ok{background:linear-gradient(135deg,var(--green2),var(--green))}
+.toast.err{background:linear-gradient(135deg,#c0392b,#8e241c)}
+.toast.show{opacity:1; transform:none}
+@keyframes shimmer{from{background-position:200% 0} to{background-position:-200% 0}}
+.skl{border-radius:18px; margin-bottom:14px; background:linear-gradient(100deg,#e4eae4 40%,#f4f8f4 50%,#e4eae4 60%); background-size:200% 100%; animation:shimmer 1.3s infinite linear}
+.modal.center{align-items:center}
+.modal .box.pop{animation:pop .3s cubic-bezier(.2,.9,.3,1.18) both; border-radius:24px; padding:22px 20px}
+@keyframes pop{from{opacity:0; transform:scale(.9) translateY(16px)} to{opacity:1; transform:none}}
+@keyframes pulse-dot{0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.45; transform:scale(.8)}}
+.livebadge{display:inline-flex; align-items:center; gap:6px; background:#fdecea; color:var(--red); font-size:12px; font-weight:800; padding:4px 11px; border-radius:999px}
+.livebadge i{width:8px; height:8px; border-radius:50%; background:var(--red); animation:pulse-dot 1.2s infinite}
+.pbar{height:11px; background:#e6ece6; border-radius:99px; overflow:hidden}
+.pbar i{display:block; height:100%; background:linear-gradient(90deg,var(--green2),var(--gold)); border-radius:99px; transition:width .9s cubic-bezier(.2,.8,.3,1)}
+.cand{display:flex; align-items:center; gap:11px; border:2px solid var(--line); border-radius:15px; padding:11px 13px; margin-bottom:9px; cursor:pointer; transition:all .18s ease; background:#fff}
+.cand:active{transform:scale(.98)}
+.cand.sel{border-color:var(--green); background:linear-gradient(90deg,#e9f5ee,#f6fbf7); box-shadow:0 6px 16px rgba(11,81,54,.14)}
+.cand .tick{width:26px; height:26px; border-radius:50%; border:2px solid var(--line); flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:800; transition:all .18s}
+.cand.sel .tick{background:var(--green); border-color:var(--green)}
+.winnercard{background:linear-gradient(135deg,#fdf6d8,#fffdf4); border:1.5px solid var(--gold); border-radius:16px; padding:13px 15px; margin-bottom:10px; box-shadow:0 6px 18px rgba(201,162,39,.18)}
+.resbar{height:9px; background:#edf1ed; border-radius:99px; overflow:hidden; flex:1}
+.resbar i{display:block; height:100%; background:linear-gradient(90deg,var(--green2),var(--green)); border-radius:99px; transition:width .9s ease}
+.pencilbtn{position:absolute; top:12px; right:12px; width:38px; height:38px; border-radius:50%; border:1.5px solid var(--line); background:#fff; font-size:16px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(7,51,31,.12); transition:transform .15s}
+.pencilbtn:active{transform:scale(.9)}
+.cambadge{position:absolute; bottom:-2px; right:-2px; width:24px; height:24px; border-radius:50%; background:var(--gold); color:#3a2c00; font-size:12px; display:flex; align-items:center; justify-content:center; border:2px solid #fff; cursor:pointer}
+.empty{text-align:center; padding:20px 12px; color:var(--muted); font-size:14px}
+.empty .eic{font-size:36px; display:block; margin-bottom:7px}
+#ptr{position:fixed; top:0; left:50%; transform:translate(-50%,-70px); z-index:250; background:#fff; color:var(--green); font-size:13px; font-weight:700; padding:9px 16px; border-radius:999px; box-shadow:0 8px 24px rgba(7,51,31,.25); transition:transform .25s ease}
+.voteentry{display:flex; align-items:center; gap:13px; cursor:pointer; transition:transform .15s ease}
+.voteentry:active{transform:scale(.98)}
+main .card{animation:rise .45s ease both}
+nav.bottom button:active{transform:scale(.93)}
 </style>
 </head>
 <body>
@@ -160,7 +201,7 @@ details.admin-sec summary{font-weight:700; color:var(--green); font-size:15px; p
       <div style="height:14px"></div>
       <button class="btn btn-primary" type="submit">লগইন করুন →</button>
     </form>
-    <div class="credit">© 2026 Askarbari Progoti Group<br>• Developed by <a href="https://www.linkedin.com/in/mdabdullabd" target="_blank" rel="noopener">Md. Abdulla</a><br><span style="opacity:.6; font-size:11px">অ্যাপ v1.7.2 · ইন্টারফেস <span id="uiVerLbl"></span></span></div>
+    <div class="credit">© 2026 Askarbari Progoti Group<br>• Developed by <a href="https://www.linkedin.com/in/mdabdullabd" target="_blank" rel="noopener">Md. Abdulla</a><br><span style="opacity:.6; font-size:11px">অ্যাপ v<span id="appVerLbl">1.8.0</span> · ইন্টারফেস <span id="uiVerLbl"></span></span></div>
   </div>
 </div>
 
@@ -208,9 +249,11 @@ details.admin-sec summary{font-weight:700; color:var(--green); font-size:15px; p
 var S = { token:"", role:"", username:"", personId:"", memberIds:[], data:null, tab:"account", sub:null, monthKey:"" };
 var DEMO_MODE = false;
 var demoDb = null;
-var APP_VERSION_CODE = 9999; // ওয়েব সংস্করণ: APK-আপডেট ব্যানার কখনো দেখাবে না (মূল ফাইলে 10)
-var APP_VERSION_NAME = "1.7.2";
-var UI_VERSION = 17; // এই ইন্টারফেসের সংস্করণ (অটো-আপডেট চেকে ব্যবহৃত)
+var APP_VERSION_CODE = 9999; // ওয়েব সংস্করণ: APK-আপডেট ব্যানার কখনো দেখাবে না
+var APP_VERSION_NAME = "1.8.0";
+// ইনস্টল করা APK-এর আসল নাম (নতুন নেটিভে থাকে) — না থাকলে ধ্রুবকটাই
+function nativeVerName(){ try { if (window.AndroidBridge && AndroidBridge.getAppVersionName) { var n = AndroidBridge.getAppVersionName(); if (n) return n; } } catch(e){} return APP_VERSION_NAME; }
+var UI_VERSION = 18; // এই ইন্টারফেসের সংস্করণ (অটো-আপডেট চেকে ব্যবহৃত)
 
 var DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwLeuHNxJhiileh1lmWGSMD_Ob1jrzFmPQB__66rO_iDDm5rKSqID3gcOLwwyQ8vVjV/exec";
 function apiUrl(){ return localStorage.getItem("pg_api_url") || DEFAULT_API_URL; }
@@ -225,7 +268,7 @@ function dataCacheKey(){ return "pg_data_cache_" + (S.username || "anon"); }
 function saveDataCache(){ try { if (S.data) localStorage.setItem(dataCacheKey(), JSON.stringify({ t: Date.now(), data: S.data })); } catch (e) {} }
 function loadDataCache(){ try { var c = JSON.parse(localStorage.getItem(dataCacheKey()) || "null"); return (c && c.data) ? c.data : null; } catch (e) { return null; } }
 function clearSession(){ try { localStorage.removeItem(dataCacheKey()); } catch (e) {} localStorage.removeItem("pg_session"); try { if (window.AndroidBridge && AndroidBridge.clearSessionNative) AndroidBridge.clearSessionNative(); } catch(e){} S.token=""; S.role=""; S.username=""; S.personId=""; S.memberIds=[]; S.data=null; }
-function saveApiUrl(){ var el = document.getElementById("sv_api"); if (!el) return; localStorage.setItem("pg_api_url", el.value.trim()); alert("সার্ভার ঠিকানা সেভ হয়েছে।"); }
+function saveApiUrl(){ var el = document.getElementById("sv_api"); if (!el) return; localStorage.setItem("pg_api_url", el.value.trim()); msg("সার্ভার ঠিকানা সেভ হয়েছে।", "ok"); }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function fmt(n){ return "৳" + Number(n||0).toLocaleString("en-IN"); }
@@ -235,7 +278,33 @@ function fmtDate(s){ if (!s) return ""; var m = String(s).match(/^(\d{4})-(\d{2}
 function fmtBn(n){ return "৳" + bnNum(Number(n||0).toLocaleString("en-IN")); }
 var BN_MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
 function currentBnMonth(){ var d = new Date(); return BN_MONTHS[d.getMonth()] + " " + bnNum(d.getFullYear()); }
-function msg(t, kind){ var el=$("msg"); if(el) el.innerHTML = t ? '<div class="'+(kind==="ok"?"ok":"alert")+'">'+esc(t)+'</div>' : ""; }
+function msg(t, kind){
+  if (!t) return;
+  var root = $("toasts");
+  if (!root) { root = document.createElement("div"); root.id = "toasts"; document.body.appendChild(root); }
+  var d = document.createElement("div");
+  d.className = "toast " + (kind === "ok" ? "ok" : "err");
+  d.textContent = t;
+  root.appendChild(d);
+  setTimeout(function(){ d.classList.add("show"); }, 20);
+  setTimeout(function(){ d.classList.remove("show"); setTimeout(function(){ if (d.parentNode) d.remove(); }, 380); }, 3400);
+}
+/* ---------- কাস্টম নিশ্চিতকরণ ডায়ালগ (নেটিভ confirm-এর বদলে) ---------- */
+var dlgCb = null;
+function showDlg(html){
+  var r = $("dlgRoot");
+  if (!r) { r = document.createElement("div"); r.id = "dlgRoot"; document.body.appendChild(r); }
+  r.innerHTML = '<div class="modal center" onclick="if(event.target===this) closeDlg()"><div class="box pop" style="max-width:420px">' + html + '</div></div>';
+}
+function closeDlg(){ var r = $("dlgRoot"); if (r) r.innerHTML = ""; dlgCb = null; }
+function showConfirm(text, okLabel, cb){
+  dlgCb = cb;
+  showDlg('<div style="text-align:center"><div style="font-size:34px; margin-bottom:8px">⚠️</div><p style="font-size:15.5px; line-height:1.6; margin:0 0 18px">' + esc(text) + '</p>'
+    + '<div style="display:flex; gap:9px"><button class="btn btn-ghost" style="flex:1" onclick="closeDlg()">বাতিল</button>'
+    + '<button class="btn btn-pdf" style="flex:1" onclick="dlgOk()">' + esc(okLabel || "হ্যাঁ, নিশ্চিত") + '</button></div></div>');
+}
+function dlgOk(){ var cb = dlgCb; closeDlg(); if (cb) cb(); }
+function confirmAct(text, action, payload, okMsg){ showConfirm(text, "হ্যাঁ, নিশ্চিত", function(){ act(action, payload, okMsg); }); }
 function isAdmin(){ return S.role === "admin"; }
 function val(id){ var e=$(id); return e ? e.value.trim() : ""; }
 function todayStr(){ return new Date().toISOString().slice(0,10); }
@@ -246,10 +315,29 @@ async function api(action, payload){
   payload = payload || {};
   if (isDemo()) return demoApi(action, payload);
   var body = Object.assign({}, payload, { action: action, token: S.token });
-  var res = await fetch(apiUrl(), { method: "POST", body: JSON.stringify(body) });
-  var json = await res.json();
-  if (!json.ok) throw new Error(json.error || "সার্ভার ত্রুটি");
-  return json.data !== undefined ? json.data : json;
+  var attempt = async function(){
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : null;
+    try {
+      var res = await fetch(apiUrl(), { method: "POST", body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined });
+      var json = await res.json();
+      if (!json.ok) throw new Error(json.error || "সার্ভার ত্রুটি");
+      return json.data !== undefined ? json.data : json;
+    } catch (e) {
+      if (e && e.name === "AbortError") throw new Error("সার্ভার থেকে সাড়া পেতে দেরি হচ্ছে — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।");
+      if (e instanceof TypeError) throw new Error("ইন্টারনেট সংযোগ নেই বা সার্ভারে পৌঁছানো যাচ্ছে না — আবার চেষ্টা করুন।");
+      throw e;
+    } finally { if (timer) clearTimeout(timer); }
+  };
+  try { return await attempt(); }
+  catch (e) {
+    // পড়ার অ্যাকশনে নেটওয়ার্ক ত্রুটি হলে একবার নিজে থেকে আবার চেষ্টা
+    if ((action === "getData" || action === "getState") && /ইন্টারনেট|দেরি হচ্ছে/.test(e.message || "")) {
+      await new Promise(function(r){ setTimeout(r, 1500); });
+      return await attempt();
+    }
+    throw e;
+  }
 }
 
 /* ================= ডেমো মোড (এই ডিভাইসেই ডেটা থাকে) ================= */
@@ -261,9 +349,17 @@ function demoLoad(){
   if (!demoDb.persons) demoDb.persons = JSON.parse(JSON.stringify(window.SEED_DATA.persons));
   if (!demoDb.committee) demoDb.committee = JSON.parse(JSON.stringify(window.SEED_DATA.committee));
   if (!demoDb.notices) demoDb.notices = [];
+  if (!demoDb.elections) demoDb.elections = [];
   return demoDb;
 }
 function demoSave(){ localStorage.setItem("pg_demo_db", JSON.stringify(demoDb)); }
+function demoElections(db){
+  return (db.elections || []).map(function(e){
+    return { id: e.id, title: e.title, posts: e.posts || [], status: e.status, createdAt: e.createdAt || "", closedAt: e.closedAt || "", publishedAt: e.publishedAt || "",
+      turnout: e.turnout || [], myVoted: (e.turnout || []).indexOf(S.personId) >= 0,
+      results: (S.role === "admin" || e.status === "published") ? (e.votes || {}) : null };
+  }).sort(function(a, b){ return a.id < b.id ? 1 : -1; });
+}
 function nextId(arr, prefix){ var mx=0; (arr||[]).forEach(function(r){ var mm=String(r.id).match(/(\d+)$/); if(mm) mx=Math.max(mx,+mm[1]); }); var n=mx+1; return prefix+"-"+(n<10?"00"+n:n<100?"0"+n:""+n); }
 function nextMemberId(arr){ var mx=0; (arr||[]).forEach(function(r){ var mm=String(r.id).match(/M26-(\d+)$/); if(mm) mx=Math.max(mx,+mm[1]); }); var n=mx+1; return "M26-"+(n<10?"00"+n:n<100?"0"+n:""+n); }
 function recomputeMemberTotals(db){
@@ -286,7 +382,7 @@ async function demoApi(action, p){
     if (!person) throw new Error("ইউজারনেইম পাওয়া যায়নি");
     return { role:"member", username: person.username, personId: person.id, memberIds: person.memberIds.slice() };
   }
-  if (action === "getData"){ recomputeMemberTotals(db); var gout = JSON.parse(JSON.stringify(db)); gout.allDeposits = gout.deposits; return gout; }
+  if (action === "getData"){ recomputeMemberTotals(db); var gout = JSON.parse(JSON.stringify(db)); gout.allDeposits = gout.deposits; gout.elections = demoElections(db); return gout; }
   if (action === "addDeposit"){
     var m = db.members.find(function(x){ return x.id === p.memberId; });
     if (!m) throw new Error("সদস্য পাওয়া যায়নি");
@@ -356,6 +452,58 @@ async function demoApi(action, p){
     (S.memberIds || []).forEach(function(id){ var m = db.members.find(function(x){ return x.id === id; }); if (m) m.photo = p.photo || ""; });
     return done({});
   }
+  if (action === "updateMyProfile"){
+    var mp = (db.persons || []).find(function(x){ return x.id === S.personId; });
+    if (!mp) throw new Error("প্রোফাইল পাওয়া যায়নি");
+    var oldName = mp.name;
+    if (p.name) mp.name = p.name;
+    if (p.mobile !== undefined) mp.mobile = p.mobile;
+    if (p.email !== undefined) mp.email = p.email;
+    (mp.memberIds || []).forEach(function(mid){
+      var mm = db.members.find(function(x){ return x.id === mid; });
+      if (!mm) return;
+      if (p.nid !== undefined) mm.nid = p.nid;
+      if (p.name && p.name !== oldName) { var suf = String(mm.name || "").match(/^(.*?)(-\d+)$/); mm.name = suf ? p.name + suf[2] : p.name; }
+    });
+    return done({});
+  }
+  if (action === "changeMyPassword"){ return done({}); }
+  if (action === "changeMyUsername"){
+    var cp = (db.persons || []).find(function(x){ return x.id === S.personId; });
+    if (cp) cp.username = String(p.newUsername || "").toLowerCase();
+    return done({ relogin: true });
+  }
+  if (action === "createElection"){
+    var posts = (p.posts || []).map(function(post){
+      return { name: post.name, candidates: (post.candidates || []).map(function(pid){ var pp = (db.persons || []).find(function(x){ return x.id === pid; }); return { personId: pid, name: pp ? pp.name : pid }; }) };
+    });
+    var el = { id: nextId(db.elections, "EL"), title: p.title || "", posts: posts, status: "draft", createdAt: todayStr(), closedAt: "", publishedAt: "", turnout: [], votes: {} };
+    db.elections.push(el);
+    return done({ id: el.id });
+  }
+  if (action === "setElectionStatus"){
+    var se = db.elections.find(function(x){ return x.id === p.id; });
+    if (!se) throw new Error("নির্বাচন পাওয়া যায়নি");
+    se.status = p.status;
+    if (p.status === "closed") se.closedAt = todayStr();
+    if (p.status === "published") se.publishedAt = todayStr();
+    return done({});
+  }
+  if (action === "deleteElection"){ db.elections = db.elections.filter(function(x){ return x.id !== p.id; }); return done({}); }
+  if (action === "castVote"){
+    var ce = db.elections.find(function(x){ return x.id === p.electionId; });
+    if (!ce) throw new Error("নির্বাচন পাওয়া যায়নি");
+    if (ce.status !== "open") throw new Error("এই নির্বাচনে এখন ভোট চলছে না");
+    if ((ce.turnout || []).indexOf(S.personId) >= 0) throw new Error("আপনি ইতিমধ্যে ভোট দিয়েছেন");
+    (ce.posts || []).forEach(function(post){
+      var cid = (p.choices || {})[post.name];
+      if (!cid) throw new Error("‘" + post.name + "’ পদের জন্য প্রার্থী বেছে নিন");
+      ce.votes[post.name] = ce.votes[post.name] || {};
+      ce.votes[post.name][cid] = (ce.votes[post.name][cid] || 0) + 1;
+    });
+    ce.turnout.push(S.personId);
+    return done({ message: "আপনার ভোট গ্রহণ করা হয়েছে। ধন্যবাদ!" });
+  }
   if (action === "setPaymentInfo"){ db.settings.paymentInfo = p.text || ""; return done({}); }
   if (action === "setDocuments"){ db.settings.documents = Array.isArray(p.documents) ? p.documents : []; return done({}); }
   if (action === "deleteCommittee"){ db.committee = (db.committee||[]).filter(function(x){ return x.id !== p.id; }); return done({}); }
@@ -373,6 +521,12 @@ async function doLogin(){
   } catch(e){ lm.innerHTML = '<div class="alert">'+esc(e.message)+'</div>'; }
 }
 async function doLogout(){ try { await api("logout", {}); } catch(e){} clearSession(); if (window.AndroidBridge && AndroidBridge.applyUi) { AndroidBridge.applyUi(); } else { location.reload(); } } // সরাসরি reload নয় — loadData পেজে reload দিলে ERR_FILE_NOT_FOUND আসে
+function skeletonHtml(){
+  return '<div class="anim"><div class="skl" style="height:118px"></div><div class="grid"><div class="skl" style="height:88px"></div><div class="skl" style="height:88px"></div><div class="skl" style="height:88px"></div><div class="skl" style="height:88px"></div></div><div class="skl" style="height:150px"></div></div>';
+}
+function loadErrorHtml(text){
+  return '<div class="anim"><div class="card" style="text-align:center; padding:30px 18px"><div style="font-size:40px">📡</div><p style="font-size:15.5px; line-height:1.6; margin:10px 0 16px">' + esc(text) + '</p><button class="btn btn-primary" style="max-width:240px; margin:0 auto" onclick="refresh()">🔄 আবার চেষ্টা করুন</button></div></div>';
+}
 async function enterApp(){
   $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
   var who = isAdmin() ? "অ্যাডমিন" : (myPerson() ? myPerson().name : S.username);
@@ -380,9 +534,13 @@ async function enterApp(){
   buildNav();
   var cached = loadDataCache();
   if (cached) { S.data = cached; render(); }
+  else $("content").innerHTML = skeletonHtml();
   await refresh();
 }
-async function refresh(){ try { S.data = await api("getData", {}); saveDataCache(); render(); } catch(e){ msg(e.message); } }
+async function refresh(){
+  try { S.data = await api("getData", {}); saveDataCache(); render(); }
+  catch(e){ if (S.data) msg(e.message); else $("content").innerHTML = loadErrorHtml(e.message); }
+}
 async function act(action, payload, okMsg){
   try { await api(action, payload); if (okMsg) msg(okMsg, "ok"); await refresh(); }
   catch(e){ msg(e.message); }
@@ -392,9 +550,38 @@ window.addEventListener("DOMContentLoaded", function(){
   preloadEmblem(); preloadSeal();
   if (window.AndroidBridge && AndroidBridge.uiBooted) { try { AndroidBridge.uiBooted(UI_VERSION); } catch(e){} }
   var uvl = $("uiVerLbl"); if (uvl) uvl.textContent = bnNum(UI_VERSION);
+  var avl = $("appVerLbl"); if (avl) avl.textContent = nativeVerName();
+  initPtr();
   setTimeout(checkForUpdates, 3000);
   if (loadSession()) enterApp();
 });
+/* ---------- টেনে রিফ্রেশ (pull-to-refresh) ---------- */
+function initPtr(){
+  var startY = null, pulling = false;
+  var ptr = document.createElement("div");
+  ptr.id = "ptr"; ptr.textContent = "↓ ছাড়লেই হালনাগাদ হবে";
+  document.body.appendChild(ptr);
+  document.addEventListener("touchstart", function(e){
+    var dlg = $("dlgRoot"), upd = $("updatePopup");
+    var modalOpen = (dlg && dlg.innerHTML) || upd || !$("invModal").classList.contains("hidden");
+    startY = (window.scrollY <= 0 && !$("appView").classList.contains("hidden") && !modalOpen) ? e.touches[0].clientY : null;
+  }, { passive: true });
+  document.addEventListener("touchmove", function(e){
+    if (startY === null) return;
+    var dy = e.touches[0].clientY - startY;
+    if (dy > 30 && window.scrollY <= 0) { pulling = true; ptr.style.transform = "translate(-50%," + Math.min(dy - 60, 14) + "px)"; }
+  }, { passive: true });
+  document.addEventListener("touchend", function(){
+    if (pulling) { refresh().then(function(){ msg("তথ্য হালনাগাদ হয়েছে", "ok"); }); }
+    pulling = false; startY = null;
+    ptr.style.transform = "translate(-50%,-70px)";
+  });
+  /* হালকা হ্যাপটিক ফিডব্যাক */
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if (t && t.closest && t.closest(".stat.clickable, nav.bottom button, .voteentry") && navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+  });
+}
 
 
 /* ================= হিসাব-নিকাশ (derived) ================= */
@@ -408,7 +595,9 @@ function myAccounts(){ return S.memberIds.map(findMember).filter(Boolean); }
 function approvedDeps(list){ return (list || S.data.deposits || []).filter(function(d){ return d.status === "অনুমোদিত"; }); }
 function depsOf(mid){ return (S.data.deposits || []).filter(function(d){ return d.memberId === mid; }); }
 function totals(){
-  var deps = approvedDeps(), depSum = deps.reduce(function(a,d){ return a + (+d.amount||0); }, 0);
+  // সদস্য লগইনে S.data.deposits শুধু নিজের — গ্রুপের মোটের জন্য allDeposits (সবার জমা) ব্যবহার হয়
+  var depSrc = (S.data.allDeposits && S.data.allDeposits.length) ? S.data.allDeposits : (S.data.deposits || []);
+  var deps = depSrc.filter(function(d){ return d.status === "অনুমোদিত"; }), depSum = deps.reduce(function(a,d){ return a + (+d.amount||0); }, 0);
   var units = deps.reduce(function(a,d){ return a + (+d.units||0); }, 0);
   var txs = S.data.transactions || [];
   var incInv = txs.filter(function(t){ return t.type === "আয়" && t.category === "বিনিয়োগ থেকে আয়"; }).reduce(function(a,t){ return a + (+t.amount||0); }, 0);
@@ -471,14 +660,31 @@ function render(){
   TABS.forEach(function(t){ var b = $("nav-"+t.id); if (b) b.className = (S.tab === t.id ? "on" : ""); });
   var html = "";
   if (S.tab === "account") html = vMyAccount();
-  else if (S.tab === "dashboard") html = (S.sub === "members") ? vAllMembers() : (S.sub === "history") ? vDepositHistory() : (S.sub === "month") ? vMonthDetail() : (S.sub === "reports") ? vReports() : (S.sub === "invoices") ? vInvoices() : vDashboard();
+  else if (S.tab === "dashboard") html = (S.sub === "members") ? vAllMembers() : (S.sub === "history") ? vDepositHistory() : (S.sub === "month") ? vMonthDetail() : (S.sub === "income") ? vIncomeDetail() : (S.sub === "expense") ? vExpenseDetail() : (S.sub === "vote") ? vVotePage() : (S.sub === "invoices") ? vInvoices() : vDashboard();
   else if (S.tab === "project") html = vProject();
   else if (S.tab === "porichalona") html = vPorichalona();
   $("content").innerHTML = html;
+  initCountUps();
 }
-function statCard(cls, label, value, delay, onclick, goText){
-  return '<div class="stat '+cls+(onclick ? " clickable" : "")+'" style="animation-delay:'+(delay||0)+'ms"'+(onclick ? ' onclick="'+onclick+'"' : "")+'><div class="v">'+value+'</div><div class="k">'+label+'</div>'+(goText ? '<div class="go">'+goText+'</div>' : "")+'</div>';
+function statCard(cls, label, value, delay, onclick){
+  return '<div class="stat '+cls+(onclick ? " clickable" : "")+'" style="animation-delay:'+(delay||0)+'ms"'+(onclick ? ' onclick="'+onclick+'"' : "")+'><div class="v">'+value+'</div><div class="k">'+label+'</div>'+(onclick ? '<span class="chev">›</span>' : "")+'</div>';
 }
+function countSpan(v){ return '<span class="countup" data-v="'+(+v || 0)+'">'+fmt(0)+'</span>'; }
+function initCountUps(){
+  var els = document.querySelectorAll(".countup");
+  Array.prototype.forEach.call(els, function(el){
+    var target = parseFloat(el.getAttribute("data-v") || "0") || 0;
+    var start = null, dur = 800;
+    function step(ts){
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(target * e));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+function emptyState(icon, text){ return '<div class="empty"><span class="eic">'+icon+'</span>'+esc(text)+'</div>'; }
 
 /* ================= আমার হিসাব ================= */
 function invoiceRow(d){
@@ -487,6 +693,7 @@ function invoiceRow(d){
     + '<button class="btn btn-pdf btn-sm" onclick="quickInvoice(\''+d.id+'\',\'pdf\')">PDF</button>'
     + '<button class="btn btn-jpg btn-sm" onclick="quickInvoice(\''+d.id+'\',\'jpg\')">JPG</button></div>';
 }
+var profileEdit = false;
 function vMyAccount(){
   var p = myPerson(), accts = myAccounts(), t = totals();
   var myDepsAll = approvedDeps((S.data.deposits||[]).filter(function(d){ return S.memberIds.indexOf(d.memberId) >= 0; }));
@@ -495,14 +702,37 @@ function vMyAccount(){
   var h = '<div class="anim">';
   var myPhoto = ""; accts.forEach(function(m){ if (!myPhoto && m.photo) myPhoto = m.photo; });
   var myNid = ""; accts.forEach(function(m){ if (!myNid && m.nid) myNid = m.nid; });
-  h += '<div class="card"><div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">'+avatarHtml(myPhoto, p ? p.name : S.username, 56)+'<h3 style="margin:0">'+esc(p ? p.name : S.username)+'</h3></div>'
-    + '<div style="display:flex;gap:8px;align-items:center;margin:4px 0 6px"><label class="btn btn-ghost btn-sm" for="my_photo_file" style="cursor:pointer;margin:0">📷 ছবি বদলান</label>'
-    + (myPhoto ? '<button class="btn btn-ghost btn-sm" onclick="removeMyPhoto()">ছবি সরান</button>' : "")
-    + '<input id="my_photo_file" type="file" accept="image/*" class="hidden" onchange="onMyPhotoPick(this)"></div>'
-    + '<div class="rowline"><span class="muted">ইউজারনেইম</span><b>'+esc(S.username)+'</b></div>'
-    + (p ? '<div class="rowline"><span class="muted">মোবাইল</span><b>'+esc(p.mobile||"—")+'</b></div><div class="rowline"><span class="muted">ইমেইল</span><b>'+esc(p.email||"—")+'</b></div>' : "")
-    + '<div class="rowline"><span class="muted">জন্মনিবন্ধন / এনআইডি নং</span><b>'+(myNid ? bnNum(myNid) : "—")+'</b></div>'
-    + '<div class="rowline"><span class="muted">আমার হিসাব সংখ্যা</span><b>'+bnNum(accts.length)+'টি</b></div></div>';
+  if (!profileEdit) {
+    h += '<div class="card" style="position:relative"><button class="pencilbtn" title="প্রোফাইল সম্পাদনা" onclick="startProfileEdit()">✏️</button>'
+      + '<div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">'+avatarHtml(myPhoto, p ? p.name : S.username, 56)+'<h3 style="margin:0">'+esc(p ? p.name : S.username)+'</h3></div>'
+      + '<div class="rowline"><span class="muted">ইউজারনেইম</span><b>'+esc(S.username)+'</b></div>'
+      + (p ? '<div class="rowline"><span class="muted">মোবাইল</span><b>'+esc(p.mobile||"—")+'</b></div><div class="rowline"><span class="muted">ইমেইল</span><b>'+esc(p.email||"—")+'</b></div>' : "")
+      + '<div class="rowline"><span class="muted">জন্মনিবন্ধন / এনআইডি নং</span><b>'+(myNid ? bnNum(myNid) : "—")+'</b></div>'
+      + '<div class="rowline"><span class="muted">আমার হিসাব সংখ্যা</span><b>'+bnNum(accts.length)+'টি</b></div></div>';
+  } else {
+    h += '<div class="card"><h3><span class="ic">✏️</span>প্রোফাইল সম্পাদনা</h3>'
+      + '<div style="display:flex; align-items:center; gap:13px; margin-bottom:6px"><span style="position:relative; display:inline-block">'+avatarHtml(myPhoto, p ? p.name : S.username, 62)+'<label class="cambadge" for="my_photo_file" title="ছবি বদলান">📷</label></span>'
+      + '<div><b>'+esc(p ? p.name : S.username)+'</b><br><span class="muted">ছবিতে চাপ দিয়ে ছবি বদলান</span>'
+      + (myPhoto ? '<br><button class="linklike" style="color:var(--red); padding:2px 0" onclick="removeMyPhoto()">ছবি সরান</button>' : "") + '</div>'
+      + '<input id="my_photo_file" type="file" accept="image/*" class="hidden" onchange="onMyPhotoPick(this)"></div>'
+      + '<label>নাম</label><input id="pf_name" value="'+esc(p ? p.name : "")+'">'
+      + '<p class="muted" style="margin:4px 0 0">নাম বদলালে আপনার সব হিসাবের নামও একই সাথে বদলে যাবে (যেমন: নাম-1, নাম-2)।</p>'
+      + '<label>মোবাইল</label><input id="pf_mobile" value="'+esc(p ? p.mobile || "" : "")+'" inputmode="tel">'
+      + '<label>ইমেইল</label><input id="pf_email" type="email" value="'+esc(p ? p.email || "" : "")+'">'
+      + '<label>জন্মনিবন্ধন / এনআইডি নং</label><input id="pf_nid" value="'+esc(myNid)+'">'
+      + '<div style="display:flex; gap:9px; margin-top:14px"><button class="btn btn-primary" style="flex:1" onclick="saveProfile()">💾 সেভ করুন</button><button class="btn btn-ghost" style="flex:1" onclick="cancelProfileEdit()">বাতিল</button></div>'
+      + '<div style="border-top:1px dashed var(--line); margin-top:18px; padding-top:6px"><b style="color:var(--green)">🔑 পাসওয়ার্ড পরিবর্তন</b>'
+      + '<label>বর্তমান পাসওয়ার্ড</label><input id="pf_curpass" type="password" autocomplete="current-password">'
+      + '<label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="pf_newpass" type="password" autocomplete="new-password">'
+      + '<label>নতুন পাসওয়ার্ড আবার লিখুন</label><input id="pf_newpass2" type="password" autocomplete="new-password">'
+      + '<div style="height:10px"></div><button class="btn btn-gold" style="width:100%" onclick="changePassword()">পাসওয়ার্ড পরিবর্তন করুন</button></div>'
+      + '<div style="border-top:1px dashed var(--line); margin-top:18px; padding-top:6px"><b style="color:var(--green)">👤 ইউজারনেম পরিবর্তন</b>'
+      + '<p class="muted" style="margin:4px 0 0">বর্তমান ইউজারনেম: <b>'+esc(S.username)+'</b> — বদলানোর পর নতুন ইউজারনেম দিয়ে আবার লগইন করতে হবে।</p>'
+      + '<label>নতুন ইউজারনেম (ইংরেজি ছোট হাতের)</label><input id="pf_newuser" autocapitalize="none" placeholder="যেমন: abdulla2026">'
+      + '<label>বর্তমান পাসওয়ার্ড (নিশ্চিত করতে)</label><input id="pf_userpass" type="password" autocomplete="current-password">'
+      + '<div style="height:10px"></div><button class="btn btn-ghost" style="width:100%" onclick="changeUsername()">ইউজারনেম পরিবর্তন করুন</button></div>'
+      + '</div>';
+  }
   h += '<div class="grid">'
     + statCard("g1", "আমার মোট জমা (সব হিসাব)", fmt(mySum), 0)
     + statCard("g3", "আমার মোট একক", bnNum(myUnits) + " একক", 60)
@@ -520,48 +750,50 @@ function vMyAccount(){
     } else h += '<p class="muted" style="margin:6px 0 0">এই হিসাবে এখনো কোনো জমা হয়নি।</p>';
     h += '</div>';
   });
-  return h + '<div class="muted" style="text-align:center; font-size:11px; margin-top:16px">অ্যাপ v' + APP_VERSION_NAME + ' · ইন্টারফেস ' + bnNum(UI_VERSION) + '</div></div>';
+  return h + '<div class="muted" style="text-align:center; font-size:11px; margin-top:16px">অ্যাপ v' + nativeVerName() + ' · ইন্টারফেস ' + bnNum(UI_VERSION) + '</div></div>';
 }
 
 /* ================= ড্যাশবোর্ড ================= */
 function noticesHtml(){
   var ns = S.data.notices || [];
-  if (!ns.length) return '<p class="muted">কোনো নোটিশ নেই।</p>';
+  if (!ns.length) return emptyState("📭", "কোনো নোটিশ নেই");
   return ns.map(function(n){
-    return '<div class="notice"><b>📢 '+esc(n.title)+'</b><div class="d">'+esc(fmtDate(n.date))+(n.from ? " · "+esc(n.from) : "")+'</div><p>'+esc(n.body)+'</p>'
-      + (isAdmin() ? '<div style="margin-top:7px"><button class="btn btn-ghost btn-sm" onclick="if(confirm(\'নোটিশটি মুছে ফেলবেন?\')) act(\'deleteNotice\', { id:\''+n.id+'\' }, \'নোটিশ মোছা হয়েছে\')">মুছে ফেলুন</button></div>' : "")
-      + '</div>';
+    return '<div class="notice" id="ntc-'+n.id+'">'
+      + '<div class="nhead" onclick="toggleNotice(\''+n.id+'\')"><div style="flex:1; min-width:0"><b>📢 '+esc(n.title)+'</b><div class="d">'+esc(fmtDate(n.date))+(n.from ? " · "+esc(n.from) : "")+'</div></div><span class="arr">⌄</span></div>'
+      + '<div class="nbody"><p>'+esc(n.body)+'</p>'
+      + (isAdmin() ? '<div style="margin-top:8px"><button class="btn btn-ghost btn-sm" onclick="confirmAct(\'নোটিশটি মুছে ফেলবেন?\', \'deleteNotice\', { id:\''+n.id+'\' }, \'নোটিশ মোছা হয়েছে\')">মুছে ফেলুন</button></div>' : "")
+      + '</div></div>';
   }).join("");
+}
+function toggleNotice(id){ var el = $("ntc-" + id); if (el) el.classList.toggle("open"); }
+function recentGroupDeps(n){
+  var src = (S.data.allDeposits && S.data.allDeposits.length) ? S.data.allDeposits : (S.data.deposits || []);
+  return src.filter(function(d){ return d.status === "অনুমোদিত"; }).slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }).slice(0, n);
 }
 function vDashboard(){
   var t = totals();
-  var recent = approvedDeps().slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }).slice(0,5);
   var h = '<div class="anim">';
-  /* ১) সবার আগে নোটিশ */
+  /* ১) সবার আগে নোটিশ (অ্যাকর্ডিয়ন) */
   h += '<div class="card"><h3><span class="ic">📣</span>নোটিশ বোর্ড</h3>' + noticesHtml() + '</div>';
-  /* ২) মোট আয় (সাব-সেকশনসহ), ব্যয়, নিট */
+  /* চলমান নির্বাচনের ব্যানার */
+  var openEl = elections().filter(function(e){ return e.status === "open"; })[0];
+  if (openEl) h += electionBannerHtml(openEl);
+  /* ২) ছয়টি কার্ড একই গ্রিডে — সবই পুরো গ্রুপের হিসাব */
   h += '<div class="grid">'
-    + statCard("g1", "মোট আয়", fmt(t.totalIncome), 0)
-    + statCard("g2", "মোট ব্যয়", fmt(t.expense), 60)
-    + statCard("g3", "নিট তহবিল", fmt(t.netFund), 120)
-    + statCard("g4", "একক মূল্য (NAV)", fmt(t.unitValue), 180)
+    + statCard("g1", "মোট আয়", countSpan(t.totalIncome), 0, "goSub('income')")
+    + statCard("g2", "মোট ব্যয়", countSpan(t.expense), 60, "goSub('expense')")
+    + statCard("g3", "নিট তহবিল", countSpan(t.netFund), 120)
+    + statCard("g4", "একক মূল্য (NAV)", countSpan(t.unitValue), 180)
+    + statCard("g4", "মোট "+bnNum(persons().length)+" জন ব্যক্তি · "+bnNum(members().length)+"টি হিসাব", "সদস্য তালিকা", 240, "goSub('members')")
+    + statCard("g1", "মাস অনুযায়ী কারা জমা করেছেন", "জমার বিবরণ", 300, "goSub('history')")
     + '</div>';
-  h += '<div class="card"><h3><span class="ic">💰</span>মোট আয়ের বিবরণ</h3><div class="subrows">'
-    + '<div class="subrow"><span>🧾 মোট জমা (সদস্যদের মাসিক সঞ্চয়)</span><b>'+fmt(t.depSum)+'</b></div>'
-    + '<div class="subrow"><span>📈 বিনিয়োগ থেকে আয়</span><b>'+fmt(t.incInv)+'</b></div>'
-    + '<div class="subrow"><span>🎁 অন্যান্য আয়</span><b>'+fmt(t.incOther)+'</b></div>'
-    + '<div class="subrow"><span><b>মোট আয়</b></span><b style="color:var(--green)">'+fmt(t.totalIncome)+'</b></div>'
-    + '</div><p class="muted" style="margin:8px 0 0">মোট জমা মোট আয়ের অংশ হিসেবেই ধরা হয়। মোট একক: '+bnNum(t.units)+' · মোট বিনিয়োগ: '+fmt(t.invested)+' · বিনিয়োগের বর্তমান মূল্য: '+fmt(t.invValue)+'</p></div>';
-  /* ৩) সদস্য আপডেট */
-  h += '<div class="grid">'
-    + statCard("g4", "মোট সদস্য হিসাব — "+bnNum(members().length)+"টি ("+bnNum(persons().length)+" জন ব্যক্তি)", "সদস্য তালিকা", 0, "goSub('members')", "দেখুন →")
-    + statCard("g1", "মাস অনুযায়ী কারা জমা করেছেন", "জমার বিবরণ", 60, "goSub('history')", "দেখুন →")
-    + statCard("g3", "মাসিক ও সদস্যভিত্তিক হিসাব (টেবিল)", "রিপোর্ট", 120, "goSub('reports')", "দেখুন →")
-    + '</div>';
-  /* ৪) সাম্প্রতিক জমা */
+  /* ৩) ভোটের এন্ট্রি — গ্রিডের ঠিক পরেই */
+  h += voteEntryHtml();
+  /* ৪) সাম্প্রতিক জমা — পুরো গ্রুপের */
+  var recent = recentGroupDeps(5);
   h += '<div class="card"><h3><span class="ic">🕘</span>সাম্প্রতিক জমা</h3>';
   if (recent.length) recent.forEach(function(d){ h += '<div class="rowline"><span>'+esc(d.memberName)+' <span class="muted">('+d.memberId+')</span><br><span class="muted">'+esc(fmtDate(d.date))+' · '+esc(d.month||"")+'</span></span><b>'+fmt(d.amount)+'</b></div>'; });
-  else h += '<p class="muted">এখনো কোনো জমা হয়নি।</p>';
+  else h += emptyState("🕘", "এখনো কোনো জমা হয়নি");
   h += '</div>';
   /* ৫) পেমেন্ট মেথড */
   var payInfo = (S.data.settings && S.data.settings.paymentInfo) || "";
@@ -571,6 +803,185 @@ function vDashboard(){
   if (isAdmin()) h += vAdminPanel();
   return h + '</div>';
 }
+/* মোট আয়ের বিবরণ — কার্ডে চাপ দিলে খোলে */
+function vIncomeDetail(){
+  var t = totals();
+  var h = '<div class="anim"><div class="backbar"><button onclick="goSub(null)">← ফিরুন</button><b>মোট আয়ের বিবরণ</b></div>';
+  h += '<div class="card"><h3><span class="ic">💰</span>মোট আয় — '+fmt(t.totalIncome)+'</h3><div class="subrows">'
+    + '<div class="subrow"><span>🧾 মোট জমা (সদস্যদের মাসিক সঞ্চয়)</span><b>'+fmt(t.depSum)+'</b></div>'
+    + '<div class="subrow"><span>📈 বিনিয়োগ থেকে আয়</span><b>'+fmt(t.incInv)+'</b></div>'
+    + '<div class="subrow"><span>🎁 অন্যান্য আয়</span><b>'+fmt(t.incOther)+'</b></div>'
+    + '<div class="subrow"><span><b>মোট আয়</b></span><b style="color:var(--green)">'+fmt(t.totalIncome)+'</b></div>'
+    + '</div><p class="muted" style="margin:8px 0 0">মোট জমা মোট আয়ের অংশ হিসেবেই ধরা হয়। মোট একক: '+bnNum(t.units)+' · মোট বিনিয়োগ: '+fmt(t.invested)+' · বিনিয়োগের বর্তমান মূল্য: '+fmt(t.invValue)+'</p></div>';
+  return h + '</div>';
+}
+/* মোট ব্যয়ের বিবরণ — কার্ডে চাপ দিলে খোলে */
+function vExpenseDetail(){
+  var t = totals();
+  var exps = (S.data.transactions || []).filter(function(x){ return x.type === "ব্যয়"; }).slice().sort(function(a,b){ return (a.date||"") < (b.date||"") ? 1 : -1; });
+  var h = '<div class="anim"><div class="backbar"><button onclick="goSub(null)">← ফিরুন</button><b>মোট ব্যয়ের বিবরণ</b></div>';
+  h += '<div class="card"><h3><span class="ic">💸</span>মোট ব্যয় — '+fmt(t.expense)+'</h3>';
+  if (exps.length) exps.forEach(function(x){ h += '<div class="rowline"><span>'+esc(x.description || x.category || "ব্যয়")+'<br><span class="muted">'+esc(fmtDate(x.date))+' · '+esc(x.category || "")+'</span></span><b>'+fmt(x.amount)+'</b></div>'; });
+  else h += emptyState("💸", "এখনো কোনো ব্যয়ের এন্ট্রি নেই");
+  return h + '</div></div>';
+}
+/* ================= ভোটিং সিস্টেম ================= */
+function elections(){ return (S.data && S.data.elections) || []; }
+var voteSel = {};
+function photoOfPerson(pid){ var p = findPerson(pid); if (!p) return ""; var ph = ""; (p.memberIds || []).forEach(function(mid){ var m = findMember(mid); if (!ph && m && m.photo) ph = m.photo; }); return ph; }
+function turnoutPct(e){ var total = persons().length || 0; return total ? Math.round(((e.turnout || []).length / total) * 100) : 0; }
+function electionBannerHtml(e){
+  var pct = turnoutPct(e);
+  return '<div class="card" style="background:linear-gradient(135deg,#0e6b47,#07331f); color:#fff; border:none">'
+    + '<div style="display:flex; align-items:center; gap:9px; margin-bottom:8px; flex-wrap:wrap"><span class="livebadge"><i></i>ভোট চলছে</span><b style="font-size:16.5px">🗳️ ' + esc(e.title) + '</b></div>'
+    + '<div class="pbar" style="background:rgba(255,255,255,.25)"><i style="width:' + pct + '%"></i></div>'
+    + '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px"><span style="font-size:13.5px; opacity:.92">ভোট দিয়েছেন ' + bnNum((e.turnout || []).length) + '/' + bnNum(persons().length) + ' জন</span>'
+    + (e.myVoted ? '<span class="pill gold">✓ আপনার ভোট দেওয়া হয়েছে</span>' : '<button class="btn btn-gold btn-sm" onclick="goSub(\'vote\')">ভোট দিন →</button>') + '</div></div>';
+}
+function voteEntryHtml(){
+  var open = elections().filter(function(e){ return e.status === "open"; })[0];
+  var pub = elections().filter(function(e){ return e.status === "published"; }).length;
+  return '<div class="card voteentry" onclick="goSub(\'vote\')"><div style="font-size:30px">🗳️</div><div style="flex:1; min-width:0"><b style="font-size:16px; color:var(--green)">নির্বাচন / ভোট</b><br><span class="muted">'
+    + (open ? "‘" + esc(open.title) + "’ — ভোট চলছে" : pub ? "প্রকাশিত ফলাফল দেখুন" : "কমিটি নির্বাচন ও গোপন ব্যালট") + '</span></div><span style="font-size:24px; color:var(--muted)">›</span></div>';
+}
+function turnoutHtml(e){
+  var voted = {};
+  (e.turnout || []).forEach(function(pid){ voted[pid] = true; });
+  var yes = [], no = [];
+  persons().forEach(function(p){ (voted[p.id] ? yes : no).push(p.name); });
+  var pct = turnoutPct(e);
+  return '<div class="pbar" style="margin:10px 0 6px"><i style="width:' + pct + '%"></i></div>'
+    + '<p class="muted" style="margin:0 0 10px">ভোট দিয়েছেন ' + bnNum(yes.length) + '/' + bnNum(persons().length) + ' জন (' + bnNum(pct) + '%)</p>'
+    + '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">'
+    + '<div><b style="font-size:14px; color:var(--green)">✅ ভোট দিয়েছেন (' + bnNum(yes.length) + ')</b>' + (yes.length ? yes.map(function(n){ return '<div class="rowline" style="padding:6px 2px; font-size:13.5px">' + esc(n) + '</div>'; }).join("") : '<p class="muted">কেউ না</p>') + '</div>'
+    + '<div><b style="font-size:14px; color:var(--red)">⏳ ভোট বাকি (' + bnNum(no.length) + ')</b>' + (no.length ? no.map(function(n){ return '<div class="rowline" style="padding:6px 2px; font-size:13.5px">' + esc(n) + '</div>'; }).join("") : '<p class="muted">কেউ না</p>') + '</div>'
+    + '</div>';
+}
+function resultsHtml(e){
+  if (!e.results) return '<p class="muted">ফলাফল এখনো প্রকাশ করা হয়নি।</p>';
+  var h = "";
+  (e.posts || []).forEach(function(post){
+    var counts = (e.results && e.results[post.name]) || {};
+    var cands = (post.candidates || []).map(function(c){ return { name: c.name, votes: counts[c.personId] || 0 }; }).sort(function(a, b){ return b.votes - a.votes; });
+    var total = cands.reduce(function(a, c){ return a + c.votes; }, 0);
+    var max = cands.length ? cands[0].votes : 0;
+    h += '<div style="margin-bottom:14px"><b style="color:var(--green); font-size:15px">' + esc(post.name) + '</b>';
+    cands.forEach(function(c, i){
+      var win = i === 0 && max > 0 && c.votes === max;
+      var pct = total ? Math.round(c.votes / total * 100) : 0;
+      var inner = '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px"><span>' + (win ? "🏆 " : "") + '<b>' + esc(c.name) + '</b></span><b>' + bnNum(c.votes) + ' ভোট (' + bnNum(pct) + '%)</b></div><div class="resbar" style="margin-top:6px"><i style="width:' + pct + '%"></i></div>';
+      h += win ? '<div class="winnercard">' + inner + '</div>' : '<div style="padding:9px 2px; border-bottom:1px dashed var(--line)">' + inner + '</div>';
+    });
+    h += '</div>';
+  });
+  return h;
+}
+function ballotHtml(e){
+  var h = "";
+  (e.posts || []).forEach(function(post, pi){
+    h += '<div style="margin-bottom:14px"><b style="color:var(--green); font-size:15px">' + esc(post.name) + '</b><div style="height:8px"></div>';
+    (post.candidates || []).forEach(function(c){
+      h += '<div class="cand" id="cand-' + e.id + '-' + pi + '-' + c.personId + '" onclick="selectCand(\'' + e.id + '\',' + pi + ',\'' + c.personId + '\')">' + avatarHtml(photoOfPerson(c.personId), c.name, 38) + '<span style="flex:1"><b>' + esc(c.name) + '</b></span><span class="tick">✓</span></div>';
+    });
+    h += '</div>';
+  });
+  h += '<button class="btn btn-primary" onclick="submitVote(\'' + e.id + '\')">🗳️ ভোট জমা দিন</button>'
+    + '<p class="muted" style="margin:8px 0 0; text-align:center">গোপন ব্যালট — কে কাকে ভোট দিয়েছেন তা কেউই দেখতে পাবেন না। জমা দেওয়ার পর ভোট বদলানো যাবে না।</p>';
+  return h;
+}
+function selectCand(elId, pi, pid){
+  voteSel[elId + "|" + pi] = pid;
+  var e = elections().find(function(x){ return x.id === elId; }); if (!e) return;
+  ((e.posts[pi] || {}).candidates || []).forEach(function(c){
+    var el = $("cand-" + elId + "-" + pi + "-" + c.personId);
+    if (el) el.classList.toggle("sel", c.personId === pid);
+  });
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (err) {}
+}
+function submitVote(elId){
+  var e = elections().find(function(x){ return x.id === elId; }); if (!e) return;
+  var choices = {}, missing = "";
+  (e.posts || []).forEach(function(post, pi){
+    var pid = voteSel[elId + "|" + pi];
+    if (!pid) missing = post.name;
+    choices[post.name] = pid || "";
+  });
+  if (missing) { msg("‘" + missing + "’ পদের জন্য একজন প্রার্থী বেছে নিন"); return; }
+  showConfirm("আপনার ভোট জমা দেবেন? জমা দেওয়ার পর আর বদলানো যাবে না।", "হ্যাঁ, ভোট দিন", async function(){
+    try { var r = await api("castVote", { electionId: elId, choices: choices }); msg((r && r.message) || "ভোট গ্রহণ করা হয়েছে", "ok"); voteSel = {}; await refresh(); }
+    catch (err) { msg(err.message); }
+  });
+}
+function vVotePage(){
+  var list = elections();
+  var h = '<div class="anim"><div class="backbar"><button onclick="goSub(null)">← ফিরুন</button><b>নির্বাচন / ভোট</b></div>';
+  if (!list.length) { h += '<div class="card">' + emptyState("🗳️", "এখনো কোনো নির্বাচন তৈরি করা হয়নি") + '</div>'; return h + '</div>'; }
+  list.forEach(function(e){
+    if (e.status === "open") {
+      h += '<div class="card"><div style="display:flex; align-items:center; gap:9px; margin-bottom:4px; flex-wrap:wrap"><span class="livebadge"><i></i>ভোট চলছে</span><b style="font-size:16px; color:var(--green)">' + esc(e.title) + '</b></div>';
+      h += e.myVoted ? '<div class="ok" style="margin:10px 0 4px">✓ আপনি এই নির্বাচনে ভোট দিয়েছেন। ধন্যবাদ!</div>' : ballotHtml(e);
+      h += '<details style="margin-top:12px"><summary style="font-weight:700; color:var(--green); cursor:pointer">👥 কে কে ভোট দিয়েছেন</summary>' + turnoutHtml(e) + '</details></div>';
+    } else if (e.status === "published") {
+      h += '<div class="card"><h3><span class="ic">🏆</span>' + esc(e.title) + ' — ফলাফল</h3>' + resultsHtml(e)
+        + '<details><summary style="font-weight:700; color:var(--green); cursor:pointer">👥 ভোটে অংশগ্রহণ</summary>' + turnoutHtml(e) + '</details></div>';
+    } else if (e.status === "closed") {
+      h += '<div class="card"><h3><span class="ic">🔒</span>' + esc(e.title) + '</h3><p class="muted">ভোট শেষ হয়েছে — ফলাফল শীঘ্রই প্রকাশ করা হবে।</p>' + turnoutHtml(e) + '</div>';
+    } else {
+      h += '<div class="card"><h3><span class="ic">📝</span>' + esc(e.title) + '</h3><p class="muted">এই নির্বাচনের ভোট এখনো শুরু হয়নি।</p></div>';
+    }
+  });
+  return h + '</div>';
+}
+/* --- অ্যাডমিন: নির্বাচন তৈরি ও পরিচালনা --- */
+function postBlockHtml(){
+  return '<div class="el-post" style="border:1.5px dashed var(--line); border-radius:13px; padding:10px 12px; margin:10px 0">'
+    + '<label style="margin-top:2px">পদের নাম</label><input class="el-post-name" placeholder="যেমন: সভাপতি">'
+    + '<label>প্রার্থী (টিক দিন)</label>'
+    + persons().map(function(p){ return '<label class="checkline"><input type="checkbox" class="el-cand" value="' + p.id + '"> ' + esc(p.name) + '</label>'; }).join("")
+    + '</div>';
+}
+function addPostBlock(){ var w = $("el_posts"); if (w) w.insertAdjacentHTML("beforeend", postBlockHtml()); }
+function createElection(){
+  if (!val("el_title")) { msg("নির্বাচনের নাম দিন"); return; }
+  var posts = [];
+  Array.prototype.forEach.call(document.querySelectorAll(".el-post"), function(block){
+    var nameEl = block.querySelector(".el-post-name");
+    var name = nameEl ? nameEl.value.trim() : "";
+    var cands = Array.prototype.map.call(block.querySelectorAll(".el-cand:checked"), function(c){ return c.value; });
+    if (name && cands.length) posts.push({ name: name, candidates: cands });
+  });
+  if (!posts.length) { msg("অন্তত একটি পদের নাম ও প্রার্থী বেছে দিন"); return; }
+  act("createElection", { title: val("el_title"), posts: posts }, "নির্বাচন তৈরি হয়েছে (খসড়া)");
+}
+function delElection(id){
+  var e = elections().find(function(x){ return x.id === id; });
+  showConfirm("‘" + (e ? e.title : "") + "’ নির্বাচনটি মুছে ফেলবেন? এর সব ভোটও মুছে যাবে।", "হ্যাঁ, মুছুন", function(){ act("deleteElection", { id: id }, "নির্বাচন মোছা হয়েছে"); });
+}
+function electionAdminHtml(){
+  var list = elections();
+  var h = '<details class="admin-sec"><summary>🗳️ নির্বাচন / ভোট</summary>'
+    + '<label>নির্বাচনের নাম</label><input id="el_title" placeholder="যেমন: পরিচালনা কমিটি নির্বাচন ২০২৬">'
+    + '<div id="el_posts">' + postBlockHtml() + '</div>'
+    + '<button class="btn btn-ghost btn-sm" onclick="addPostBlock()">➕ আরেকটি পদ যোগ করুন</button>'
+    + '<div style="height:10px"></div><button class="btn btn-primary" onclick="createElection()">নির্বাচন তৈরি করুন (খসড়া)</button>'
+    + '<p class="muted">তৈরির পর নিচের তালিকা থেকে "ভোট শুরু করুন" চাপলেই সদস্যরা ভোট দিতে পারবেন। ভোট সম্পূর্ণ গোপন — কে কাকে ভোট দিয়েছেন তা আপনিও দেখতে পাবেন না; শুধু কে ভোট দিয়েছেন আর কে দেননি তা দেখা যাবে।</p>';
+  if (list.length) {
+    h += '<div style="border-top:1px dashed var(--line); margin-top:6px; padding-top:10px"><b style="color:var(--green)">সব নির্বাচন</b></div>';
+    list.forEach(function(e){
+      var st = { draft: "খসড়া", open: "ভোট চলছে", closed: "বন্ধ", published: "ফল প্রকাশিত" }[e.status] || e.status;
+      h += '<div style="border:1.5px solid var(--line); border-radius:13px; padding:11px 12px; margin-top:9px"><div style="display:flex; justify-content:space-between; gap:8px; align-items:center"><b>' + esc(e.title) + '</b><span class="pill ' + (e.status === "open" ? "green" : e.status === "published" ? "gold" : "grey") + '">' + st + '</span></div>'
+        + '<div class="muted" style="margin:4px 0 8px">ভোট দিয়েছেন ' + bnNum((e.turnout || []).length) + '/' + bnNum(persons().length) + ' জন</div>'
+        + '<div style="display:flex; gap:7px; flex-wrap:wrap">'
+        + (e.status === "draft" ? '<button class="btn btn-gold btn-sm" onclick="act(\'setElectionStatus\', { id:\'' + e.id + '\', status:\'open\' }, \'ভোট শুরু হয়েছে\')">▶ ভোট শুরু করুন</button>' : "")
+        + (e.status === "open" ? '<button class="btn btn-gold btn-sm" onclick="act(\'setElectionStatus\', { id:\'' + e.id + '\', status:\'closed\' }, \'ভোট বন্ধ হয়েছে\')">⏹ ভোট বন্ধ করুন</button>' : "")
+        + (e.status === "closed" ? '<button class="btn btn-gold btn-sm" onclick="act(\'setElectionStatus\', { id:\'' + e.id + '\', status:\'published\' }, \'ফলাফল প্রকাশ হয়েছে\')">🏆 ফলাফল প্রকাশ করুন</button><button class="btn btn-ghost btn-sm" onclick="act(\'setElectionStatus\', { id:\'' + e.id + '\', status:\'open\' }, \'ভোট আবার শুরু হয়েছে\')">↩ আবার খুলুন</button>' : "")
+        + '<button class="btn btn-ghost btn-sm" onclick="delElection(\'' + e.id + '\')">মুছুন</button>'
+        + '</div></div>';
+    });
+  }
+  return h + '</details>';
+}
+
 /* সদস্য তালিকা (ব্যক্তি অনুযায়ী গোছানো) */
 function vAllMembers(){
   var h = '<div class="anim"><div class="backbar"><button onclick="goSub(null)">← ফিরুন</button><b>সকল সদস্য</b></div>';
@@ -866,9 +1277,17 @@ function invCard(i){
     + '</div>';
 }
 function editInv(id){
-  var i = (S.data.investments||[]).find(function(x){ return x.id === id; }); if (!i) return;
-  var cur = prompt("বর্তমান মূল্য (টাকা):", i.currentValue != null ? i.currentValue : i.amount); if (cur === null) return;
-  var st = prompt("অবস্থা (চলমান/সম্পন্ন/বাতিল):", i.status || "চলমান"); if (st === null) return;
+  var i = (S.data.investments || []).find(function(x){ return x.id === id; }); if (!i) return;
+  showDlg('<b style="color:var(--green); font-size:16px">📈 বিনিয়োগ সম্পাদনা</b>'
+    + '<p class="muted" style="margin:6px 0 0">' + esc(i.description || i.sector || "") + '</p>'
+    + '<label>বর্তমান মূল্য (টাকা)</label><input id="ei_cur" type="number" value="' + (i.currentValue != null ? i.currentValue : i.amount) + '">'
+    + '<label>অবস্থা</label><select id="ei_status"><option' + (i.status === "চলমান" ? " selected" : "") + '>চলমান</option><option' + (i.status === "সম্পন্ন" ? " selected" : "") + '>সম্পন্ন</option><option' + (i.status === "বাতিল" ? " selected" : "") + '>বাতিল</option></select>'
+    + '<div style="display:flex; gap:9px; margin-top:16px"><button class="btn btn-ghost" style="flex:1" onclick="closeDlg()">বাতিল</button>'
+    + '<button class="btn btn-primary" style="flex:1" onclick="saveInvEdit(\'' + id + '\')">সেভ করুন</button></div>');
+}
+function saveInvEdit(id){
+  var cur = val("ei_cur"), st = val("ei_status");
+  closeDlg();
   act("updateInvestment", { id: id, fields: { currentValue: +cur || 0, status: st } }, "বিনিয়োগ আপডেট হয়েছে");
 }
 
@@ -880,7 +1299,7 @@ function vPorichalona(){
   if (cm.length) cm.forEach(function(c){
     var cmem = c.memberId ? findMember(c.memberId) : null;
     h += '<div class="committee">'+avatarHtml(cmem ? cmem.photo : "", c.name, 46)+'<div style="flex:1"><b>'+esc(c.name)+'</b> <span class="pill gold">'+esc(c.role)+'</span><br><span class="muted">'+(c.memberId ? "সদস্য আইডি: "+esc(c.memberId)+" · " : "")+(c.mobile ? "মোবাইল: "+esc(c.mobile) : "")+(c.note ? "<br>"+esc(c.note) : "")+'</span></div>'
-      + (isAdmin() ? '<span style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="editCommittee(\''+c.id+'\')">সংশোধন</button> <button class="btn btn-ghost btn-sm" onclick="if(confirm(\'কমিটি থেকে সরাবেন?\')) act(\'deleteCommittee\', { id:\''+c.id+'\' }, \'সরানো হয়েছে\')">সরান</button></span>' : "")
+      + (isAdmin() ? '<span style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="editCommittee(\''+c.id+'\')">সংশোধন</button> <button class="btn btn-ghost btn-sm" onclick="confirmAct(\'কমিটি থেকে সরাবেন?\', \'deleteCommittee\', { id:\''+c.id+'\' }, \'সরানো হয়েছে\')">সরান</button></span>' : "")
       + '</div>';
   });
   else h += '<p class="muted">পরিচালনা পরিষদের তথ্য এখনো যোগ করা হয়নি। অ্যাডমিন প্যানেল থেকে যোগ করতে পারবেন।</p>';
@@ -901,7 +1320,7 @@ function vPorichalona(){
         ? '<select onchange="updateActionStatus(\''+a.id+'\', this.value)" style="padding:6px 8px; font-size:13px; width:auto"><option'+(a.status==="শুরু হয়নি"?" selected":"")+'>শুরু হয়নি</option><option'+(a.status==="চলমান"?" selected":"")+'>চলমান</option><option'+(a.status==="সম্পন্ন"?" selected":"")+'>সম্পন্ন</option></select>'
         : '<span class="pill '+(a.status==="সম্পন্ন"?"green":a.status==="চলমান"?"gold":"grey")+'">'+esc(a.status)+'</span>')
       + '</td>'
-      + (isAdmin() ? '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="editActionItem(\''+a.id+'\')">সংশোধন</button> <button class="btn btn-ghost btn-sm" onclick="if(confirm(\'করণীয়টি মুছে ফেলবেন?\')) act(\'deleteAction\', { id:\''+a.id+'\' }, \'করণীয় মোছা হয়েছে\')">সরান</button></td>' : "")
+      + (isAdmin() ? '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="editActionItem(\''+a.id+'\')">সংশোধন</button> <button class="btn btn-ghost btn-sm" onclick="confirmAct(\'করণীয়টি মুছে ফেলবেন?\', \'deleteAction\', { id:\''+a.id+'\' }, \'করণীয় মোছা হয়েছে\')">সরান</button></td>' : "")
       + '</tr>';
   });
   else h += '<tr><td colspan="4" class="muted">কোনো করণীয় নেই।</td></tr>';
@@ -922,6 +1341,8 @@ function updateActionStatus(id, st){
 /* ================= অ্যাডমিন প্যানেল ================= */
 function vAdminPanel(){
   var h = '<div class="card"><h3><span class="ic">🛠️</span>অ্যাডমিন প্যানেল</h3>';
+  /* নির্বাচন / ভোট */
+  h += electionAdminHtml();
   /* জমা এন্ট্রি */
   h += '<details class="admin-sec" open><summary>➕ নতুন জমা এন্ট্রি (ইনভয়েস অটো-তৈরি হবে)</summary>'
     + '<label>সদস্য হিসাব</label><select id="dp_member">'+memberOptions("")+'</select>'
@@ -976,7 +1397,7 @@ function vAdminPanel(){
     + '<label>নাম</label><input id="me_name" value="'+esc(m0.name || "")+'">'
     + '<label>মোবাইল</label><input id="me_mobile" value="'+esc(m0.mobile || "")+'">'
     + '<label>ইমেইল</label><input id="me_email" value="'+esc(m0.email || "")+'">'
-    + '<label>জন্মনিবন্ধন / এনআইডি নং</label><input id="me_nid" value="'+esc(m0.nid || "")+'" placeholder="এনআইডি বা জন্মনিবন্ধন নম্বর">'
+    + '<label>জন্মনিবন্ধন / এনআইডি নং</label><input id="me_nid" value="'+esc(m0.nid || "")'+" placeholder="এনআইডি বা জন্মনিবন্ধন নম্বর">'
     + '<label>যোগদানের তারিখ</label><input id="me_join" type="date" value="'+esc(m0.joinDate || "")+'">'
     + '<label>অবস্থা</label><select id="me_status"><option'+(m0.status==="সক্রিয়"?" selected":"")+'>সক্রিয়</option><option'+(m0.status==="নিষ্ক্রিয়"?" selected":"")+'>নিষ্ক্রিয়</option></select>'
     + '<label>প্রোফাইল ছবি</label><div style="display:flex;gap:10px;align-items:center"><img id="me_photo_preview" src="'+(m0.photo || "")+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #c9a227;'+(m0.photo ? "" : "display:none")+'"><div id="me_photo_initial" class="av" style="'+(m0.photo ? "display:none" : "")+'">'+esc((m0.name||"?").charAt(0))+'</div></div>'
@@ -1074,7 +1495,7 @@ function txTableHtml(){
   var txs = (S.data.transactions || []).slice(-8).reverse();
   if (!txs.length) return '<p class="muted" style="margin-top:10px">এখনো কোনো আয়-ব্যয় এন্ট্রি নেই। (সদস্যদের জমা অটো-হিসাবে মোট আয়ে যোগ হয়।)</p>';
   return '<div class="tblwrap" style="margin-top:10px"><table><tr><th>তারিখ</th><th>বিবরণ</th><th>শ্রেণি</th><th>পরিমাণ</th><th></th></tr>'
-    + txs.map(function(t){ return '<tr><td>'+esc(fmtDate(t.date))+'</td><td>'+esc(t.description||"")+'</td><td>'+esc(t.type||"")+' · '+esc(t.category||"")+'</td><td><b>'+fmt(t.amount)+'</b></td><td><button class="btn btn-ghost btn-sm" onclick="if(confirm(\'এই আয়-ব্যয় এন্ট্রিটি মুছে ফেলবেন?\')) act(\'deleteTransaction\', { id:\''+t.id+'\' }, \'আয়-ব্যয় এন্ট্রি মোছা হয়েছে\')">মুছুন</button></td></tr>'; }).join("") + '</table></div>';
+    + txs.map(function(t){ return '<tr><td>'+esc(fmtDate(t.date))+'</td><td>'+esc(t.description||"")+'</td><td>'+esc(t.type||"")+' · '+esc(t.category||"")+'</td><td><b>'+fmt(t.amount)+'</b></td><td><button class="btn btn-ghost btn-sm" onclick="confirmAct(\'এই আয়-ব্যয় এন্ট্রিটি মুছে ফেলবেন?\', \'deleteTransaction\', { id:\''+t.id+'\' }, \'আয়-ব্যয় এন্ট্রি মোছা হয়েছে\')">মুছুন</button></td></tr>'; }).join("") + '</table></div>';
 }
 /* --- admin form handlers --- */
 function addDeposit(){ act("addDeposit", { memberId: val("dp_member"), date: val("dp_date"), amount: +val("dp_amount") || 0, month: val("dp_month"), method: val("dp_method"), receipt: val("dp_receipt"), status: "অনুমোদিত", note: val("dp_note") }, "জমা সংরক্ষণ হয়েছে — সদস্যের হিসাবে ইনভয়েস তৈরি হয়ে গেছে"); }
@@ -1137,7 +1558,36 @@ function onMyPhotoPick(input){
   };
   rd.readAsDataURL(f);
 }
-function removeMyPhoto(){ if (confirm("প্রোফাইল ছবি সরাবেন?")) act("setMyPhoto", { photo: "" }, "প্রোফাইল ছবি সরানো হয়েছে"); }
+function removeMyPhoto(){ showConfirm("প্রোফাইল ছবি সরাবেন?", "হ্যাঁ, সরান", function(){ act("setMyPhoto", { photo: "" }, "প্রোফাইল ছবি সরানো হয়েছে"); }); }
+/* --- প্রোফাইল এডিট (সদস্য নিজে) --- */
+function startProfileEdit(){ profileEdit = true; render(); window.scrollTo(0, 0); }
+function cancelProfileEdit(){ profileEdit = false; render(); }
+function saveProfile(){
+  var name = val("pf_name");
+  if (!name) { msg("নাম লিখুন"); return; }
+  profileEdit = false;
+  act("updateMyProfile", { name: name, mobile: val("pf_mobile"), email: val("pf_email"), nid: val("pf_nid") }, "প্রোফাইল আপডেট হয়েছে");
+}
+async function changePassword(){
+  var cur = val("pf_curpass"), np = val("pf_newpass"), np2 = val("pf_newpass2");
+  if (!cur) { msg("বর্তমান পাসওয়ার্ড দিন"); return; }
+  if (np.length < 6) { msg("নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"); return; }
+  if (np !== np2) { msg("নতুন পাসওয়ার্ড দুইবার একই হয়নি"); return; }
+  try { await api("changeMyPassword", { currentPassword: cur, newPassword: np }); msg("পাসওয়ার্ড পরিবর্তন হয়েছে", "ok"); render(); }
+  catch (e) { msg(e.message); }
+}
+function changeUsername(){
+  var nu = val("pf_newuser").toLowerCase(), cur = val("pf_userpass");
+  if (!nu) { msg("নতুন ইউজারনেম লিখুন"); return; }
+  if (!cur) { msg("নিশ্চিত করতে বর্তমান পাসওয়ার্ড দিন"); return; }
+  showConfirm("ইউজারনেম ‘" + nu + "’ করবেন? এরপর এই ডিভাইসসহ সব জায়গা থেকে লগআউট হয়ে যাবে — নতুন ইউজারনেম দিয়ে আবার লগইন করতে হবে।", "হ্যাঁ, পরিবর্তন করুন", async function(){
+    try {
+      await api("changeMyUsername", { newUsername: nu, currentPassword: cur });
+      clearSession();
+      if (window.AndroidBridge && AndroidBridge.applyUi) { AndroidBridge.applyUi(); } else { location.reload(); }
+    } catch (e) { msg(e.message); }
+  });
+}
 function fillMemberEdit(){
   var m = findMember(val("me_member")); if (!m) return;
   $("me_name").value = m.name || ""; $("me_mobile").value = m.mobile || ""; $("me_email").value = m.email || "";
@@ -1148,7 +1598,7 @@ function fillMemberEdit(){
   var fi = $("me_photo_file"); if (fi) fi.value = "";
   setPhotoPreview();
 }
-function saveMemberEdit(){
+  function saveMemberEdit(){
   var id = val("me_member"); if (!id){ msg("আগে সদস্য বেছে নিন"); return; }
   var cur = findMember(id);
   var photo = (mePhotoVal === null) ? ((cur && cur.photo) || "") : mePhotoVal;
@@ -1170,8 +1620,7 @@ function saveDepositEdit(){
 }
 function delDeposit(id){
   var d = findDep(id);
-  if (!confirm("এই জমাটি মুছে ফেলবেন? "+id+(d ? " — "+d.memberName+", "+fmt(d.amount)+", "+fmtDate(d.date) : "")+"\nমুছলে সদস্য ও গ্রুপের মোট হিসাব অটো-ঠিক হয়ে যাবে।")) return;
-  act("deleteDeposit", { id: id }, "জমা মোছা হয়েছে — মোট হিসাব আপডেট হয়েছে");
+  showConfirm("এই জমাটি মুছে ফেলবেন? " + id + (d ? " — " + d.memberName + ", " + fmt(d.amount) + ", " + fmtDate(d.date) : "") + " মুছলে সদস্য ও গ্রুপের মোট হিসাব অটো-ঠিক হয়ে যাবে।", "হ্যাঁ, মুছুন", function(){ act("deleteDeposit", { id: id }, "জমা মোছা হয়েছে — মোট হিসাব আপডেট হয়েছে"); });
 }
 /* --- লগইন ও হিসাব লিংক: ব্যক্তি ড্রপডাউন (v1.4) --- */
 function personLoginFormHtml(p){
@@ -1235,10 +1684,11 @@ function addDocument(){
   act("setDocuments", { documents: docs }, "নথি যোগ হয়েছে");
 }
 function removeDocument(i){
-  if (!confirm("নথিটি সরাবেন?")) return;
-  var docs = ((S.data.settings && S.data.settings.documents) || []).slice();
-  docs.splice(i, 1);
-  act("setDocuments", { documents: docs }, "নথি সরানো হয়েছে");
+  showConfirm("নথিটি সরাবেন?", "হ্যাঁ, সরান", function(){
+    var docs = ((S.data.settings && S.data.settings.documents) || []).slice();
+    docs.splice(i, 1);
+    act("setDocuments", { documents: docs }, "নথি সরানো হয়েছে");
+  });
 }
 
 /* =====================================================================
@@ -1494,18 +1944,21 @@ function vInvoices(){
 
 /* ================= আপডেট সিস্টেম (v1.7): APK + ইন্টারফেস অটো-আপডেট ================= */
 var updateState = { apk: null, uiReady: false };
-function dismissUpdateBanner(){ var b = $("updateBanner"); if (b) b.remove(); }
+function dismissUpdateBanner(){ var b = $("updatePopup"); if (b) b.remove(); }
 function applyUiUpdate(){ if (window.AndroidBridge && AndroidBridge.applyUi) { AndroidBridge.applyUi(); } else { location.reload(); } }
 function renderUpdateBanner(){
   dismissUpdateBanner();
-  var html = "";
-  if (updateState.apk) html += '<div style="margin-bottom:' + (updateState.uiReady ? "10" : "0") + 'px">🆕 <b>নতুন সংস্করণ v' + esc(updateState.apk.apkVersionName || "") + ' এসেছে</b>' + (updateState.apk.apkNotes ? '<br><span style="opacity:.88">' + esc(updateState.apk.apkNotes) + '</span>' : "") + '<div style="margin-top:8px"><button class="btn btn-gold btn-sm" onclick="downloadApkUpdate()">⬆️ আপডেট করুন</button> <button class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="dismissUpdateBanner()">পরে</button></div></div>';
-  if (updateState.uiReady) html += '<div>✨ <b>নতুন ইন্টারফেস ডাউনলোড হয়েছে</b><div style="margin-top:8px"><button class="btn btn-gold btn-sm" onclick="applyUiUpdate()">এখনই প্রয়োগ করুন</button> <button class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="dismissUpdateBanner()">পরে</button></div></div>';
-  if (!html) return;
+  var inner = "";
+  if (updateState.apk) inner += '<div style="text-align:center"><div style="font-size:42px">🆕</div><b style="font-size:17px; color:var(--green)">নতুন সংস্করণ v' + esc(updateState.apk.apkVersionName || "") + ' এসেছে</b>'
+    + (updateState.apk.apkNotes ? '<p class="muted" style="margin:7px 0 0; line-height:1.55">' + esc(updateState.apk.apkNotes) + '</p>' : "")
+    + '<div style="display:flex; gap:9px; margin-top:16px"><button class="btn btn-ghost" style="flex:1" onclick="dismissUpdateBanner()">পরে</button><button class="btn btn-gold" style="flex:1" onclick="downloadApkUpdate(); dismissUpdateBanner()">⬆️ আপডেট করুন</button></div></div>';
+  if (updateState.uiReady) inner += (inner ? '<div style="border-top:1px dashed var(--line); margin:18px 0"></div>' : "") + '<div style="text-align:center"><div style="font-size:42px">✨</div><b style="font-size:17px; color:var(--green)">নতুন ইন্টারফেস ডাউনলোড হয়েছে</b>'
+    + '<p class="muted" style="margin:7px 0 0">নতুন ডিজাইন ও ফিচার পেতে এখনই প্রয়োগ করুন।</p>'
+    + '<div style="display:flex; gap:9px; margin-top:16px"><button class="btn btn-ghost" style="flex:1" onclick="dismissUpdateBanner()">পরে</button><button class="btn btn-gold" style="flex:1" onclick="applyUiUpdate()">এখনই প্রয়োগ করুন</button></div></div>';
+  if (!inner) return;
   var b = document.createElement("div");
-  b.id = "updateBanner";
-  b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:1200;background:#0b5136;color:#fff;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.3);font-size:14px";
-  b.innerHTML = html;
+  b.id = "updatePopup";
+  b.innerHTML = '<div class="modal center" style="z-index:1200" onclick="if(event.target===this) dismissUpdateBanner()"><div class="box pop" style="max-width:400px">' + inner + '</div></div>';
   document.body.appendChild(b);
 }
 function checkForUpdates(){
@@ -1513,7 +1966,8 @@ function checkForUpdates(){
   var base = apiUrl(); if (!base) return;
   fetch(base + (base.indexOf("?") >= 0 ? "&" : "?") + "action=version").then(function(r){ return r.json(); }).then(function(v){
     if (!v || !v.ok) return;
-    if (v.apkUrl && (+v.apkVersionCode || 0) > APP_VERSION_CODE) { updateState.apk = v; renderUpdateBanner(); }
+    var myCode = APP_VERSION_CODE; try { if (window.AndroidBridge && AndroidBridge.getAppVersionCode) { var nc = AndroidBridge.getAppVersionCode() || 0; if (nc > 0) myCode = nc; } } catch(e){}
+    if (v.apkUrl && (+v.apkVersionCode || 0) > myCode) { updateState.apk = v; renderUpdateBanner(); }
     if ((+v.uiVersion || 0) > UI_VERSION) maybeFetchUi(+v.uiVersion);
   }).catch(function(){});
 }
