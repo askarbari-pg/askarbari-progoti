@@ -1397,7 +1397,7 @@ function vAdminPanel(){
     + '<label>নাম</label><input id="me_name" value="'+esc(m0.name || "")+'">'
     + '<label>মোবাইল</label><input id="me_mobile" value="'+esc(m0.mobile || "")+'">'
     + '<label>ইমেইল</label><input id="me_email" value="'+esc(m0.email || "")+'">'
-    + '<label>জন্মনিবন্ধন / এনআইডি নং</label><input id="me_nid" value="'+esc(m0.nid || "")'+" placeholder="এনআইডি বা জন্মনিবন্ধন নম্বর">'
+    + '<label>জন্মনিবন্ধন / এনআইডি নং</label><input id="me_nid" value="'+esc(m0.nid || "")+'" placeholder="এনআইডি বা জন্মনিবন্ধন নম্বর">'
     + '<label>যোগদানের তারিখ</label><input id="me_join" type="date" value="'+esc(m0.joinDate || "")+'">'
     + '<label>অবস্থা</label><select id="me_status"><option'+(m0.status==="সক্রিয়"?" selected":"")+'>সক্রিয়</option><option'+(m0.status==="নিষ্ক্রিয়"?" selected":"")+'>নিষ্ক্রিয়</option></select>'
     + '<label>প্রোফাইল ছবি</label><div style="display:flex;gap:10px;align-items:center"><img id="me_photo_preview" src="'+(m0.photo || "")+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #c9a227;'+(m0.photo ? "" : "display:none")+'"><div id="me_photo_initial" class="av" style="'+(m0.photo ? "display:none" : "")+'">'+esc((m0.name||"?").charAt(0))+'</div></div>'
@@ -1598,7 +1598,7 @@ function fillMemberEdit(){
   var fi = $("me_photo_file"); if (fi) fi.value = "";
   setPhotoPreview();
 }
-  function saveMemberEdit(){
+function saveMemberEdit(){
   var id = val("me_member"); if (!id){ msg("আগে সদস্য বেছে নিন"); return; }
   var cur = findMember(id);
   var photo = (mePhotoVal === null) ? ((cur && cur.photo) || "") : mePhotoVal;
