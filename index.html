@@ -177,7 +177,11 @@ details.admin-sec summary{font-weight:700; color:var(--green); font-size:15px; p
 .cambadge{position:absolute; bottom:-2px; right:-2px; width:24px; height:24px; border-radius:50%; background:var(--gold); color:#3a2c00; font-size:12px; display:flex; align-items:center; justify-content:center; border:2px solid #fff; cursor:pointer}
 .empty{text-align:center; padding:20px 12px; color:var(--muted); font-size:14px}
 .empty .eic{font-size:36px; display:block; margin-bottom:7px}
-#ptr{position:fixed; top:0; left:50%; transform:translate(-50%,-70px); z-index:250; background:#fff; color:var(--green); font-size:13px; font-weight:700; padding:9px 16px; border-radius:999px; box-shadow:0 8px 24px rgba(7,51,31,.25); transition:transform .25s ease}
+#ptr{position:fixed; top:0; left:50%; transform:translate(-50%,-70px); z-index:250; background:#fff; color:var(--green); font-size:13px; font-weight:700; padding:9px 16px; border-radius:999px; box-shadow:0 8px 24px rgba(7,51,31,.25); transition:transform .25s ease; display:flex; align-items:center; gap:7px}
+#ptr .ptr-ic{display:inline-block; font-size:15px; line-height:1}
+#ptr.ready{background:var(--green); color:#fff}
+#ptr.busy .ptr-ic{animation:ptrspin .7s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 .voteentry{display:flex; align-items:center; gap:13px; cursor:pointer; transition:transform .15s ease}
 .voteentry:active{transform:scale(.98)}
 main .card{animation:rise .45s ease both}
@@ -249,11 +253,11 @@ nav.bottom button:active{transform:scale(.93)}
 var S = { token:"", role:"", username:"", personId:"", memberIds:[], data:null, tab:"account", sub:null, monthKey:"" };
 var DEMO_MODE = false;
 var demoDb = null;
-var APP_VERSION_CODE = 9999; // ওয়েব সংস্করণ: APK-আপডেট ব্যানার কখনো দেখাবে না
+var APP_VERSION_CODE = 9999; // ওয়েব সংস্করণে APK আপডেট ব্যানার দেখানো হয় না // APK-এর native সংস্করণ নম্বর
 var APP_VERSION_NAME = "1.8.0";
 // ইনস্টল করা APK-এর আসল নাম (নতুন নেটিভে থাকে) — না থাকলে ধ্রুবকটাই
 function nativeVerName(){ try { if (window.AndroidBridge && AndroidBridge.getAppVersionName) { var n = AndroidBridge.getAppVersionName(); if (n) return n; } } catch(e){} return APP_VERSION_NAME; }
-var UI_VERSION = 18; // এই ইন্টারফেসের সংস্করণ (অটো-আপডেট চেকে ব্যবহৃত)
+var UI_VERSION = 19; // এই ইন্টারফেসের সংস্করণ (অটো-আপডেট চেকে ব্যবহৃত)
 
 var DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwLeuHNxJhiileh1lmWGSMD_Ob1jrzFmPQB__66rO_iDDm5rKSqID3gcOLwwyQ8vVjV/exec";
 function apiUrl(){ return localStorage.getItem("pg_api_url") || DEFAULT_API_URL; }
@@ -557,25 +561,58 @@ window.addEventListener("DOMContentLoaded", function(){
 });
 /* ---------- টেনে রিফ্রেশ (pull-to-refresh) ---------- */
 function initPtr(){
-  var startY = null, pulling = false;
+  var PTR_TRIGGER = 150; /* অন্তত এতটা (px) টানলে তবেই রিফ্রেশ — হালকা টানে হবে না */
+  var startY = null, lastDy = 0, busy = false;
   var ptr = document.createElement("div");
-  ptr.id = "ptr"; ptr.textContent = "↓ ছাড়লেই হালনাগাদ হবে";
+  ptr.id = "ptr";
+  ptr.innerHTML = '<span class="ptr-ic">↓</span><span class="ptr-tx">হালনাগাদ করতে জোরে টানুন</span>';
   document.body.appendChild(ptr);
+  var ic = ptr.querySelector(".ptr-ic"), tx = ptr.querySelector(".ptr-tx");
+  function ptrShow(dy){
+    var travel = Math.min(dy * 0.42, 84); /* প্রতিরোধসহ ধীরে নামে — টানের অগ্রগতি চোখে দেখা যায় */
+    ptr.style.transition = "none";
+    ptr.style.transform = "translate(-50%," + (-70 + travel) + "px)";
+    var ready = dy >= PTR_TRIGGER;
+    ptr.classList.toggle("ready", ready);
+    ic.style.transform = "rotate(" + Math.round(Math.min(dy / PTR_TRIGGER, 1) * 180) + "deg)";
+    tx.textContent = ready ? "ছাড়লেই হালনাগাদ হবে" : "হালনাগাদ করতে জোরে টানুন";
+  }
+  function ptrHide(){
+    ptr.style.transition = "";
+    ptr.style.transform = "translate(-50%,-70px)";
+    ptr.classList.remove("ready");
+    ic.style.transform = "";
+  }
   document.addEventListener("touchstart", function(e){
+    if (busy) { startY = null; return; }
+    ptrHide(); /* আগের কোনো আটকে-থাকা অবস্থা থাকলে নতুন টাচেই রিসেট */
     var dlg = $("dlgRoot"), upd = $("updatePopup");
     var modalOpen = (dlg && dlg.innerHTML) || upd || !$("invModal").classList.contains("hidden");
     startY = (window.scrollY <= 0 && !$("appView").classList.contains("hidden") && !modalOpen) ? e.touches[0].clientY : null;
+    lastDy = 0;
   }, { passive: true });
   document.addEventListener("touchmove", function(e){
-    if (startY === null) return;
-    var dy = e.touches[0].clientY - startY;
-    if (dy > 30 && window.scrollY <= 0) { pulling = true; ptr.style.transform = "translate(-50%," + Math.min(dy - 60, 14) + "px)"; }
+    if (startY === null || busy) return;
+    if (window.scrollY > 0) { startY = null; lastDy = 0; ptrHide(); return; } /* আসল স্ক্রল শুরু হলে বাতিল */
+    lastDy = e.touches[0].clientY - startY;
+    if (lastDy > 8) ptrShow(lastDy); else ptrHide();
   }, { passive: true });
-  document.addEventListener("touchend", function(){
-    if (pulling) { refresh().then(function(){ msg("তথ্য হালনাগাদ হয়েছে", "ok"); }); }
-    pulling = false; startY = null;
-    ptr.style.transform = "translate(-50%,-70px)";
-  });
+  function ptrEnd(){
+    if (busy) return;
+    var go = startY !== null && lastDy >= PTR_TRIGGER;
+    startY = null; lastDy = 0;
+    if (!go) { ptrHide(); return; }
+    busy = true;
+    ptr.classList.add("busy"); ptr.classList.remove("ready");
+    ic.style.transform = ""; ic.textContent = "⟳"; tx.textContent = "হালনাগাদ হচ্ছে…";
+    ptr.style.transition = "none";
+    ptr.style.transform = "translate(-50%,14px)";
+    refresh().then(function(){ msg("তথ্য হালনাগাদ হয়েছে", "ok"); }).catch(function(){}).then(function(){
+      busy = false; ptr.classList.remove("busy"); ic.textContent = "↓"; ptrHide();
+    });
+  }
+  document.addEventListener("touchend", ptrEnd);
+  document.addEventListener("touchcancel", function(){ if (!busy) { startY = null; lastDy = 0; ptrHide(); } });
   /* হালকা হ্যাপটিক ফিডব্যাক */
   document.addEventListener("click", function(e){
     var t = e.target;
