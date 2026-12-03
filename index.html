@@ -254,7 +254,7 @@ var S = { token:"", role:"", username:"", personId:"", memberIds:[], data:null, 
 var DEMO_MODE = false;
 var demoDb = null;
 var APP_VERSION_CODE = 9999; // ওয়েব সংস্করণে APK আপডেট ব্যানার দেখানো হয় না // APK-এর native সংস্করণ নম্বর
-var APP_VERSION_NAME = "1.8.0";
+var APP_VERSION_NAME = "1.8.1";
 // ইনস্টল করা APK-এর আসল নাম (নতুন নেটিভে থাকে) — না থাকলে ধ্রুবকটাই
 function nativeVerName(){ try { if (window.AndroidBridge && AndroidBridge.getAppVersionName) { var n = AndroidBridge.getAppVersionName(); if (n) return n; } } catch(e){} return APP_VERSION_NAME; }
 var UI_VERSION = 19; // এই ইন্টারফেসের সংস্করণ (অটো-আপডেট চেকে ব্যবহৃত)
